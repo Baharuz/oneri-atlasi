@@ -110,3 +110,29 @@ test('catalog card body selects while the arrow opens detail without changing se
   await user.click(screen.getByRole('button',{name:'Eser 1 için seçimi kaldır'}));
   expect(screen.getByText('Seçilen eserler (0/5)')).toBeTruthy();
 });
+
+test('detail page uses the editorial layout and only real metadata',async()=>{
+  const user=await choose();
+  await user.click(screen.getByRole('button',{name:'Eser 1 detayını aç'}));
+  expect(await screen.findByRole('heading',{name:'Eser 1'})).toBeTruthy();
+  const nav=screen.getByRole('navigation',{name:'Sayfa konumu'});
+  expect(within(nav).getByText('Kitap')).toBeTruthy();
+  expect(within(nav).getByText('Eser 1')).toBeTruthy();
+  expect(screen.getByText('Kitap · 2000')).toBeTruthy();
+  expect(screen.getByText('Bu eser için doğrulanmış bir görsel bulunmuyor.')).toBeTruthy();
+  const info=screen.getByRole('complementary',{name:'Eser bilgileri'});
+  expect(within(info).getByText('Yazar')).toBeTruthy();
+  expect(within(info).getByText('Örnek kişi')).toBeTruthy();
+  expect(within(info).getByText('2000')).toBeTruthy();
+  expect(within(info).getByText('bilimkurgu')).toBeTruthy();
+  const chips=screen.getByLabelText('Tür, tema ve atmosfer etiketleri');
+  expect(within(chips).getByText('bilimkurgu')).toBeTruthy();
+  expect(within(chips).getByText('gizem')).toBeTruthy();
+  expect(within(chips).getByText('karanlık')).toBeTruthy();
+  expect(screen.queryByText(/IMDb|Oyuncular|Sezon/)).toBeNull();
+  await user.click(screen.getByRole('button',{name:'Kaydet'}));
+  await waitFor(()=>expect(requests.some(r=>r.method==='PUT'&&r.url==='/api/me/contents/1/favorite')).toBe(true));
+  await user.click(screen.getByRole('button',{name:'Öneri bul'}));
+  await user.click(within(screen.getByRole('group',{name:'Hedef kategori seç'})).getByRole('button',{name:'Film'}));
+  await waitFor(()=>expect(requests.find(r=>r.url==='/api/recommend')?.body.answers.categories).toEqual(['film']));
+});
