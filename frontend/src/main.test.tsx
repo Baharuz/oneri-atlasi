@@ -92,3 +92,18 @@ test('profile saves persistent preferences independently of per-request choices'
   expect(await screen.findByText('Tercihlerin kaydedildi.')).toBeTruthy();
   expect(requests.find(r=>r.url==='/api/me/preferences')?.body.features).toEqual(['gizem']);
 });
+
+test('catalog card opens detail while selection stays a separate control',async()=>{
+  const user=userEvent.setup();render(<App/>);
+  await user.click(await screen.findByRole('button',{name:'Eser seç →'}));
+  await user.click(screen.getByRole('button',{name:'Eser 1 detayını aç'}));
+  expect(await screen.findByRole('heading',{name:'Eser 1'})).toBeTruthy();
+  expect(screen.getByRole('button',{name:/Eser seçimine dön/})).toBeTruthy();
+  await user.click(screen.getByRole('button',{name:/Eser seçimine dön/}));
+  expect(await screen.findByRole('heading',{name:'Sevdiğin eserleri seç'})).toBeTruthy();
+  await user.click(screen.getByRole('button',{name:'Eser 1 için Seç'}));
+  expect(screen.getByText('Seçilen eserler (1/5)')).toBeTruthy();
+  expect(screen.getByRole('button',{name:'Eser 1 için seçimi kaldır'})).toBeTruthy();
+  await user.click(screen.getByRole('button',{name:'Eser 1 için seçimi kaldır'}));
+  expect(screen.getByText('Seçilen eserler (0/5)')).toBeTruthy();
+});
