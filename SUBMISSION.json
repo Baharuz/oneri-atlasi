@@ -1,0 +1,43 @@
+{
+  "project_name": "Öneri Atlası - Kitap, Film, Dizi ve Oyun Arası Açıklanabilir Öneri Platformu",
+  "live_url": "https://oneri-atlasi.onrender.com",
+  "health_endpoint": "https://oneri-atlasi.onrender.com/health",
+  "repo_url": "https://github.com/Baharuz/oneri-atlasi",
+  "ci_run_url": "https://github.com/Baharuz/oneri-atlasi/actions/runs/46719026755",
+  "demo_video_url": "https://youtu.be/REPLACE_WITH_UNLISTED_VIDEO_ID",
+  "demo_timestamps": {
+    "live_product_walkthrough": "00:15",
+    "core_logic_and_error_case": "01:40",
+    "ci_cd_and_ai_workflow": "03:10"
+  },
+  "tech_stack": [
+    "FastAPI",
+    "SQLAlchemy",
+    "Alembic",
+    "PostgreSQL",
+    "React",
+    "TypeScript",
+    "Vite",
+    "Docker",
+    "GitHub Actions"
+  ],
+  "ai_tools_used": [
+    "Codex CLI",
+    "Gemini",
+    "Antigravity"
+  ],
+  "team_members": [
+    {
+      "name": "Bahar Uz",
+      "student_id": "202XXXX",
+      "github_username": "Baharuz",
+      "role": "Frontend, UX Akışı & Katalog"
+    },
+    {
+      "name": "Haktan Tekinel",
+      "student_id": "202XXXX",
+      "github_username": "HaktanTekinel",
+      "role": "Backend, Veritabanı, Öneri Motoru & DevOps"
+    }
+  ]
+}

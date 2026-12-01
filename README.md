@@ -1,8 +1,24 @@
 # Öneri Atlası
 
-Kitap, film, dizi ve oyun arasında ortak tema ve atmosferlere göre öneri veren Türkçe öğrenci projesi. React + Vite + TypeScript arayüzü, FastAPI + SQLAlchemy API'si, PostgreSQL ve Alembic kullanır. API anahtarı gerekmez.
+## Proje Özeti
 
-## Windows / PowerShell kurulumu
+Kitap, film, dizi ve oyun arasında ortak tema, tür ve atmosferlere göre **açıklanabilir gerekçelerle** öneri veren Türkçe web uygulamasıdır. React + Vite + TypeScript arayüzü, FastAPI + SQLAlchemy API'si, PostgreSQL 16 ve Alembic kullanır. Çekirdek çalışma için harici API anahtarı gerekmez.
+
+## Canlı Erişim
+
+- **Canlı Uygulama:** https://oneri-atlasi.onrender.com *(canlı dağıtım sonrası gerçek adresle güncelleyin)*
+- **Health Check:** https://oneri-atlasi.onrender.com/health
+
+## Kurulum ve Çalıştırma (Docker — Tek Komut)
+
+```bash
+cp .env.example .env
+docker compose up --build
+```
+
+Uygulama `http://localhost:8000` adresinde (health check: `http://localhost:8000/health`) veritabanı geçişleri (`alembic upgrade head`) ve 500 eserlik başlangıç kataloğu (`seed.py`) otomatik hazırlanarak ayağa kalkar. `docker-compose.yml` içindeki `app` servisi, `.env` dosyasındaki yerel geliştirme (`localhost:5432` ve `http://localhost:5173`) değerlerinden etkilenmemesi için `DOCKER_DATABASE_URL` (`db:5432`) ve `DOCKER_FRONTEND_ORIGIN` (`http://localhost:8000`) değişkenlerini kullanır.
+
+## Yerel Geliştirme Kurulumu (Windows / PowerShell)
 
 Önkoşullar: Python 3.11+, Node.js 20+, Docker Desktop (Linux container etkin).
 
@@ -10,11 +26,11 @@ Kitap, film, dizi ve oyun arasında ortak tema ve atmosferlere göre öneri vere
 cd C:\YOL\oneri-atlasi
 Copy-Item .env.example .env
 docker compose up -d db
-cd backend
+cd src\backend
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-Get-Content ..\.env | ForEach-Object { if ($_ -match '^([^#=]+)=(.*)$') { [Environment]::SetEnvironmentVariable($matches[1],$matches[2],'Process') } }
+Get-Content ..\..\.env | ForEach-Object { if ($_ -match '^([^#=]+)=(.*)$') { [Environment]::SetEnvironmentVariable($matches[1],$matches[2],'Process') } }
 alembic upgrade head
 python seed.py
 uvicorn app.main:app --reload --port 8000
@@ -23,12 +39,12 @@ uvicorn app.main:app --reload --port 8000
 Başka bir PowerShell penceresinde:
 
 ```powershell
-cd C:\YOL\oneri-atlasi\frontend
+cd C:\YOL\oneri-atlasi\src\frontend
 npm install
 npm run dev
 ```
 
-Tarayıcıda `http://localhost:5173` adresini açın. Vite `/api` isteklerini `localhost:8000` adresine iletir. Test için backend klasöründe `python -m pytest -q`, frontend klasöründe `npm test`, arayüz derlemesi için frontend klasöründe `npm run build` çalıştırın.
+Tarayıcıda `http://localhost:5173` adresini açın. Vite `/api` isteklerini `localhost:8000` adresine iletir. Test için kök dizinde `python -m pytest -q` ve `ruff check src/backend tests/backend`, ön yüz için `src/frontend` klasöründe `npm run lint`, `npm test` ve `npm run build` çalıştırın.
 
 ## Ortam değişkenleri
 
@@ -44,12 +60,12 @@ Tarayıcıda `http://localhost:5173` adresini açın. Vite `/api` isteklerini `l
 - Hesaplı: kayıt, giriş, çıkış, favori ekleme/çıkarma, kaydedilen eserler ve öneri geçmişi.
 - Kaydetme işlemi kullanıcının hesabına yazılır; geçici ekran seçimi profil kaydını değiştirmez.
 - API her kullanıcının özel kaydını oturumdaki kullanıcı kimliğiyle sınırlar. Şifreler Argon2 ile hashlenir.
-- Katalogda her kategoriden 125, toplam 500 eser vardır. Açıklamalar eser özelinde Türkçe hazırlanmıştır. Görseller resmî kapak/afiş değildir; eser adlarından ve etiketlerinden `app.catalog_art` ile üretilen özgün, temsili SVG'lerdir. Önce `backend` dizininde `python -m app.catalog_art`, ardından `python seed.py` çalıştırın. Seed, elle düzenlenmiş açıklamaları ve kullanıcı kayıtlarını korur; yerel katalog görsellerini proje görsellerine geçirir.
+- Katalogda her kategoriden 125, toplam 500 eser vardır. Açıklamalar eser özelinde Türkçe hazırlanmıştır. 500 eserin tamamı için internetten doğrulanmış resmî kapak/afiş görselleri (`Open Library`, `TVmaze`, `Steam`, `Wikipedia`) atıfları ve kaynak bağlantılarıyla eklenmiştir; yükleme hatası durumunda yerel `app.catalog_art` SVG'leri ve kategori simgesi yedek olarak korunur. Seed, elle düzenlenmiş açıklamaları ve kullanıcı kayıtlarını korur.
 - Kaydedilenler ekranı doğrudan `GET /api/me/saved` sonucunu gösterir. Görseli olan eserlerde kart ve detay ekranı kaynak atfını bağlantısıyla birlikte gösterir.
 
 ## Katalog denetimi
 
-Şema geçişleri `0003` ile kullanılmayan kategoriyi temizler; `0004_editorial_metadata` tempo ve hedef kitle etiketlerini ekler; son geçiş `0005_catalog_details` eser sahibi ve bilgi kaynağını ekler. Katalog tamamlanma hedefi kategori başına 125, toplam 500 eserdir. Hedefin karşılanıp karşılanmadığını, mükerrer başlıkları ve boş görsel/atıf/açıklama alanlarını denetlemek için `backend` dizininde:
+Şema geçişleri `0003` ile kullanılmayan kategoriyi temizler; `0004_editorial_metadata` tempo ve hedef kitle etiketlerini ekler; `0005`–`0008` geçişleri doğrulanmış eser detaylarını, fragman ve dış bağlantı alanlarını ekler. Katalog tamamlanma hedefi kategori başına 125, toplam 500 eserdir. Hedefin karşılanıp karşılanmadığını, mükerrer başlıkları ve boş görsel/atıf/açıklama alanlarını denetlemek için `src/backend` dizininde:
 
 ```powershell
 python -m app.catalog_audit
@@ -73,10 +89,19 @@ Kaydedilen ve beğenilen eserler tekilleştirilir; tema/atmosfer katkıları ese
 
 Profilim'de her geçmiş kaydının kaynak adları ve öneri sayısı görünür. Sonuçları aç, saklanmış sırayı ve yeni kayıtlarda saklanmış gerekçeleri gösterir; yeni öneri üretmez. Katalogdan kaldırılmış sonuçlar belirtilir. Kaydedilenlerden açılan detayın geri düğmesi Kaydedilenlere döner.
 
-`alembic upgrade head` ardından `python seed.py` çalıştırın. Kaynak bağlantıları `backend/data/catalog-details.json` içinde tutulan 9 eserin ilk yayın/çıkış yılı ve yazar/yönetmen/yaratıcı/geliştirici bilgisi doğrulanmıştır. Kalan 491 eser için bu veri tamamlanmamıştır. Eksik alanlar tahmin edilmez; detay ekranı doğrulanmadığını belirtir. Elle düzenlenmiş metadata seed ile korunur.
+`alembic upgrade head` ardından `python seed.py` çalıştırın. Kaynak bağlantıları `src/backend/data/catalog-details.json` içinde tutulan **500/500 eserin tamamının** ilk yayın/çıkış yılı, yazar/yönetmen/yaratıcı/geliştirici bilgisi ve doğrulanmış kapak/afiş görseli (Wikidata, Open Library, Steam, TVmaze, Wikipedia) işlenmiştir. Ayrıca 125/125 film, 125/125 dizi ve 96/125 oyun için resmî IMDb puanı, 125/125 dizi için TVmaze sezon/bölüm/yayın tarihi/oyuncu bilgisi ve YouTube oEmbed ile doğrulanmış **375 fragman** (125/125 film, 125/125 dizi, 124/125 oyun, 1 kitap) kataloğa eklenmiştir. Elle düzenlenmiş metadata seed ile korunur.
 
 Yeni doğrulanmış veri için aynı JSON biçiminde manifest oluşturup `python -m app.catalog_details dosya.json` ile dry-run yapın; `--apply` kalıcı yazar. `--overwrite` mevcut elle düzenlenmiş bilgileri de değiştirir. Kaynak, kategori, başlık, yıl ve eser sahibi alanları doğrulanır. Komut kapsam raporunu da verir.
 
-Arayüz otomatik testleri jsdom üzerinde çalışır; kamera/tarayıcı görsel testi değildir. Başlıca akışlar `frontend/src/main.test.tsx` içindedir.
+Arayüz otomatik testleri jsdom üzerinde çalışır; kamera/tarayıcı görsel testi değildir. Başlıca akışlar `tests/frontend/main.test.tsx` içindedir.
 
-GitHub Actions her push/PR için backend testlerini, React akış testlerini ve derlemeyi çalıştırır; ayrıca geçici PostgreSQL 16 üzerinde migration, seed ve katalog denetimi yapar. Bu kontrolün sonucu Actions ekranından izlenmelidir.
+GitHub Actions (`.github/workflows/ci.yml`) her push/PR için Python Ruff linter, backend pytest testleri (`tests/backend/`), geçici PostgreSQL 16 üzerinde migration + seed + katalog denetimi ile frontend ESLint + TypeScript lint (`npm run lint`), Vitest akış testleri (`tests/frontend/`) ve üretim derlemesini çalıştırır.
+
+## Proje Dokümantasyonu
+
+- [Ürün Gereksinim Dokümanı (PRD)](docs/01_PRD.md)
+- [Sistem Mimarisi, ERD ve ADR'ler](docs/02_ARCHITECTURE.md)
+- [Yapay Zeka Kullanım ve Hata Günlüğü](docs/03_AI_WORKFLOW.md)
+- [Test ve Kalite Güvencesi Raporu](docs/04_TEST_REPORT.md)
+- [YZ Asistan Kuralları](AGENTS.md)
+- [Teslim Özeti (SUBMISSION.json)](SUBMISSION.json)
