@@ -393,3 +393,12 @@ def test_auth_conflict_wrong_password_and_csrf_protection():
     assert missing_csrf.status_code == 403
     ok_logout = c.post("/api/auth/logout", headers=csrf_headers(c))
     assert ok_logout.status_code == 200
+
+
+def test_normalize_database_url_supports_cloud_postgres_schemes():
+    from app.db import normalize_database_url
+
+    assert normalize_database_url("postgres://u:p@host:5432/db") == "postgresql+psycopg://u:p@host:5432/db"
+    assert normalize_database_url("postgresql://u:p@host:5432/db") == "postgresql+psycopg://u:p@host:5432/db"
+    assert normalize_database_url("postgresql+psycopg://u:p@host/db") == "postgresql+psycopg://u:p@host/db"
+    assert normalize_database_url("sqlite+pysqlite:///:memory:") == "sqlite+pysqlite:///:memory:"
