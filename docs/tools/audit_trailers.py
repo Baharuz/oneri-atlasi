@@ -39,7 +39,8 @@ STATUS_LABELS = {
     "geo": "Bolge engeli (Turkiye)",
     "embed_disabled": "Embedding yasak",
     "private": "Ozel video",
-    "deleted": "Silinmis/kaldirilmis",
+    "deleted": "Kaldirildi (acik kanit: removed/terminated)",
+    "unavailable": "Erisilemez - sebep belirsiz (kaldirilmis/ozel/bolge olabilir)",
     "age": "Yas/oturum dogrulamasi",
     "rate_limit": "Ag/rate limit (belirsiz)",
     "blocked": "YouTube dogrulama/limit engeli (belirsiz)",
@@ -81,15 +82,21 @@ def classify_error(text: str) -> str:
     if "private video" in lowered or "this video is private" in lowered or "video is private" in lowered:
         return "private"
     if (
-        "video is unavailable" in lowered
-        or "video is not available" in lowered
-        or "video unavailable" in lowered
-        or "has been removed" in lowered
-        or "no longer available" in lowered
+        "has been removed" in lowered
+        or "removed by the uploader" in lowered
         or "account associated with this video has been terminated" in lowered
         or "does not exist" in lowered
     ):
         return "deleted"
+    if (
+        "video is unavailable" in lowered
+        or "video is not available" in lowered
+        or "video unavailable" in lowered
+        or "no longer available" in lowered
+    ):
+        # Genel "erişilemez" mesajı silinme kanıtı değildir: özel, bölge,
+        # kaldırma veya yaş kısıtı olabilir; sebep belirsiz sayılır.
+        return "unavailable"
     if "confirm your age" in lowered or "age-restricted" in lowered or "age restricted" in lowered:
         return "age"
     if "not a bot" in lowered or "pass cookies" in lowered or "cookies-to-yt-dlp" in lowered:
@@ -187,7 +194,7 @@ def main() -> int:
         report = json.loads(report_path.read_text(encoding="utf-8"))
         changed = 0
         for value in report["unique_videos"].values():
-            if value.get("status") in {"unknown", "rate_limit", "blocked"}:
+            if value.get("status") in {"deleted", "unavailable", "unknown", "rate_limit", "blocked"}:
                 new_status = classify_error(value.get("evidence") or "")
                 if new_status != "unknown" and new_status != value.get("status"):
                     value["status"] = new_status
@@ -321,7 +328,11 @@ def write_outputs(report: dict, output: Path) -> None:
 
 def write_markdown(report: dict, counts: dict, unique_counts: dict, path: Path) -> None:
     entries = report["entries"]
-    broken = [entry for entry in entries if entry["status"] in {"deleted", "geo", "embed_disabled", "private", "age"}]
+    broken = [
+        entry
+        for entry in entries
+        if entry["status"] in {"deleted", "unavailable", "geo", "embed_disabled", "private", "age"}
+    ]
     blocked = [entry for entry in entries if entry["status"] == "blocked"]
     working = [entry for entry in entries if entry["status"] == "ok"]
 
@@ -341,16 +352,35 @@ def write_markdown(report: dict, counts: dict, unique_counts: dict, path: Path) 
         "| Durum | Benzersiz video | Katalog kaydi |",
         "| --- | --- | --- |",
     ]
-    for status in ["ok", "deleted", "geo", "embed_disabled", "private", "age", "blocked", "rate_limit", "unknown", "no_id", "not_checked"]:
+    for status in [
+        "ok",
+        "unavailable",
+        "deleted",
+        "geo",
+        "embed_disabled",
+        "private",
+        "age",
+        "blocked",
+        "rate_limit",
+        "unknown",
+        "no_id",
+        "not_checked",
+    ]:
         if unique_counts.get(status) or counts.get(status):
             lines.append(f"| {status} ({STATUS_LABELS.get(status, status)}) | {unique_counts.get(status, 0)} | {counts.get(status, 0)} |")
     lines += [
         "",
         f"- Fragmani olmayan kayit: {counts.get('no_id', 0)} (bu denetimin konusu degil; arayuzde fragman dugmesi cikmaz).",
-        f"- Kesin oynatilamaz: {len(broken)} kayit ({len({entry.get('video_id') for entry in broken})} benzersiz video).",
+        f"- Bu URL ile oynatilamiyor: {len(broken)} kayit ({len({entry.get('video_id') for entry in broken})} benzersiz video).",
+        f"  - Acik kaldirma kaniti (`deleted`): {counts.get('deleted', 0)} kayit.",
+        f"  - Sebebi belirsiz erisilemez (`unavailable`): {counts.get('unavailable', 0)} kayit; "
+        "YouTube yalnizca \"This video is not available\" dedi, silinme kanitlanmadi.",
         f"- Dogrulanamayan (YouTube bot/dogrulama engeli): {len(blocked)} kayit ({len({entry.get('video_id') for entry in blocked})} benzersiz video).",
         "",
-        "## Kesin oynatilamaz kayitlar",
+        "## Bu URL ile oynatilamayan kayitlar",
+        "",
+        "Durumlar kanita gore ayrilir: `deleted` yalnizca acik kaldirma/hesap kapatma mesaji varsa;",
+        "generic \"erisilemez\" yanitlari `unavailable` (sebep belirsiz) olarak isaretlenir.",
         "",
         "| ID | Eser | Kategori | Durum | Video ID | URL |",
         "| --- | --- | --- | --- | --- | --- |",
@@ -381,6 +411,8 @@ def write_markdown(report: dict, counts: dict, unique_counts: dict, path: Path) 
         "- `playable_in_embed` YouTube oynatici yanitindan gelir; embed yasagi ve yas siniri icin kanit kabul edildi.",
         "- Bolge engeli, istenen formatlar cozulurken gerçek akis asamasinda yakalanir (yalnizca HTTP 200/oEmbed sayilmadi).",
         "- Ayni video birden fazla eserde kullanilabiliyor; ozet hem benzersiz video hem kayit bazinda verilir.",
+        "- `deleted` yalnizca acik kaldirma/hesap kapatma mesaji varsa kullanilir; generic \"not available\" `unavailable` (sebep belirsiz) sayilir.",
+        "- \"Kesin bozuk\" ifadesi burada yalnizca \"URL bu baglamda oynatilamiyor\" anlamindadir; icerigin silindigi iddia edilmez.",
         "",
     ]
     path.write_text("\n".join(lines), encoding="utf-8")
