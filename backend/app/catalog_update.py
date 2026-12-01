@@ -27,8 +27,8 @@ REQUIRED_FIELDS = ("source", "source_id", "category", "image_url", "description"
 DATE_FIELDS = ("imdb_rating_captured_on", "first_air_date", "last_air_date")
 COUNT_FIELDS = ("season_count", "episode_count")
 TEXT_DETAIL_FIELDS = ("runtime_status", "episodes_source_url", "imdb_rating_source", "trailer_url")
-LIST_FIELDS = ("creators", "main_cast", "episodes")
-DETAIL_FIELDS = ("creators", *DATE_FIELDS, *COUNT_FIELDS, "runtime_status", "main_cast", "imdb_rating", "imdb_rating_source", "episodes", "episodes_source_url", "trailer_url")
+LIST_FIELDS = ("creators", "main_cast", "episodes", "external_links")
+DETAIL_FIELDS = ("creators", *DATE_FIELDS, *COUNT_FIELDS, "runtime_status", "main_cast", "imdb_rating", "imdb_rating_source", "episodes", "episodes_source_url", "trailer_url", "external_links")
 UPDATE_FIELDS = ("image_url", "description", "image_credit", "image_source_url", *DETAIL_FIELDS)
 
 class ManifestError(ValueError):
@@ -100,6 +100,19 @@ def _validate_episodes(label, episodes, item, errors):
     if item.get("season_count") is not None and seasons and item["season_count"] != len(seasons):
         errors.append(f"{label}: season_count ({item['season_count']}) bölüm listesindeki sezon sayısıyla ({len(seasons)}) uyuşmuyor.")
 
+def _validate_external_links(label, links, errors):
+    if not isinstance(links, list):
+        errors.append(f"{label}: external_links bir liste olmalı.")
+        return
+    for index, link in enumerate(links, 1):
+        if not isinstance(link, dict):
+            errors.append(f"{label}: external_links[{index}] bir nesne değil.")
+            continue
+        if not isinstance(link.get("label"), str) or not link["label"].strip():
+            errors.append(f"{label}: external_links[{index}] label boş olamaz.")
+        if not _is_https(link.get("url")):
+            errors.append(f"{label}: external_links[{index}] url HTTPS olmalı.")
+
 def _validate_details(item, label, errors):
     for field in DATE_FIELDS:
         if item.get(field) is not None and _parse_date(item[field]) is None:
@@ -124,6 +137,7 @@ def _validate_details(item, label, errors):
         if value is not None and (not isinstance(value, list) or any(not isinstance(entry, str) or not entry.strip() for entry in value)):
             errors.append(f"{label}: {field} boş olmayan metin listesi olmalı.")
     if item.get("episodes") is not None: _validate_episodes(label, item["episodes"], item, errors)
+    if item.get("external_links") is not None: _validate_external_links(label, item["external_links"], errors)
     first, last = _parse_date(item.get("first_air_date")), _parse_date(item.get("last_air_date"))
     if first and last and last < first: errors.append(f"{label}: last_air_date first_air_date'den önce olamaz.")
 

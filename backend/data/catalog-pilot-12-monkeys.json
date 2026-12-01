@@ -29,6 +29,16 @@
       "imdb_rating_captured_on": "2026-12-01",
       "episodes_source_url": "https://api.tvmaze.com/shows/614/episodes",
       "trailer_url": "https://www.youtube.com/watch?v=fGGtWE12w8s",
+      "external_links": [
+        {
+          "label": "Beyazperde · Orijinal Fragman",
+          "url": "https://www.beyazperde.com/diziler/dizi-16835/video-19535909/"
+        },
+        {
+          "label": "JustWatch Türkiye · Türkiye'de nereden izlenir?",
+          "url": "https://www.justwatch.com/tr/tv-sovu/12-maymun"
+        }
+      ],
       "episodes": [
         {
           "season": 1,

@@ -21,7 +21,7 @@ beforeEach(()=>{
     else if(url==='/api/me/history')data=[{id:9,created_at:'2026-11-24T10:00:00Z',sources:[{id:1,title:'Eser 1'},{id:2,title:'Eser 2'}],count:1}];
     else if(url==='/api/me/history/9')data={created_at:'2026-11-24T10:00:00Z',sources:items.slice(0,2),request:{answers:{mode:'discover'}},results:{film:[result]},missing_count:0,legacy:false};
     else if(url==='/api/recommend')data={film:[result]};
-    else if(/^\/api\/contents\/\d+$/.test(url)){const id=Number(url.split('/').pop());const base=items.find(item=>item.id===id);data=id===6?{...base,imdb_rating:7.7,imdb_rating_source:'https://www.imdb.com/title/tt3148266/',imdb_rating_captured_on:'2026-12-01',trailer_url:'https://www.youtube.com/watch?v=fGGtWE12w8s',first_air_date:'2015-01-16',last_air_date:'2018-07-06',season_count:2,episode_count:3,runtime_status:'final',main_cast:['Aaron Stanford','Amanda Schull'],episodes:[{season:1,number:1,title:'Splinter',airdate:'2015-01-16'},{season:1,number:2,title:'Mentally Divergent',airdate:'2015-01-23'},{season:2,number:1,title:'Year of the Monkey',airdate:'2016-04-18'}],episodes_source_url:'https://api.tvmaze.com/shows/614/episodes'}:{...base};}
+    else if(/^\/api\/contents\/\d+$/.test(url)){const id=Number(url.split('/').pop());const base=items.find(item=>item.id===id);data=id===6?{...base,imdb_rating:7.7,imdb_rating_source:'https://www.imdb.com/title/tt3148266/',imdb_rating_captured_on:'2026-12-01',trailer_url:'https://www.youtube.com/watch?v=fGGtWE12w8s',external_links:[{label:'Beyazperde · Orijinal Fragman',url:'https://www.beyazperde.com/diziler/dizi-16835/video-19535909/'},{label:'JustWatch Türkiye',url:'https://www.justwatch.com/tr/tv-sovu/12-maymun'}],first_air_date:'2015-01-16',last_air_date:'2018-07-06',season_count:2,episode_count:3,runtime_status:'final',main_cast:['Aaron Stanford','Amanda Schull'],episodes:[{season:1,number:1,title:'Splinter',airdate:'2015-01-16'},{season:1,number:2,title:'Mentally Divergent',airdate:'2015-01-23'},{season:2,number:1,title:'Year of the Monkey',airdate:'2016-04-18'}],episodes_source_url:'https://api.tvmaze.com/shows/614/episodes'}:{...base};}
     else if(url==='/api/me/preferences'){account={...account,preferences:body};data={preferences:body};}
     else if(url.includes('/api/me/contents/')){const parts=url.split('/');const id=Number(parts[parts.length-2]);if(method==='DELETE')delete feedback[id];else feedback[id]=parts[parts.length-1];data={ok:true};}
     else return new Response(JSON.stringify({detail:'Bulunamadı'}),{status:404});
@@ -165,17 +165,38 @@ test('detail fetch adds IMDb snapshot and seasons only when the response has the
   expect(screen.getByRole('link',{name:'Bölüm verisi: TVmaze'}).getAttribute('href')).toBe('https://api.tvmaze.com/shows/614/episodes');
 });
 
-test('official trailer link renders only for items that have trailer_url',async()=>{
+test('official trailer opens an in-page privacy-enhanced player only on demand',async()=>{
   const user=await choose();
   await user.click(screen.getByRole('button',{name:'Eser 1 detayını aç'}));
   await screen.findByRole('heading',{name:'Eser 1'});
   await waitFor(()=>expect(requests.some(r=>r.url==='/api/contents/1')).toBe(true));
-  expect(screen.queryByRole('link',{name:/Fragmanı izle/})).toBeNull();
+  expect(screen.queryByRole('button',{name:/Fragmanı izle/})).toBeNull();
   await user.click(screen.getByRole('button',{name:/Eser seçimine dön/}));
   await user.click(await screen.findByRole('button',{name:'Eser 6 detayını aç'}));
-  const link=await screen.findByRole('link',{name:'Eser 6 resmî fragmanını yeni sekmede izle'});
-  expect(link.getAttribute('href')).toBe('https://www.youtube.com/watch?v=fGGtWE12w8s');
-  expect(link.getAttribute('target')).toBe('_blank');
-  expect(link.getAttribute('rel')).toContain('noopener');
-  expect(link.textContent).toContain('Fragmanı izle');
+  const open=await screen.findByRole('button',{name:/Fragmanı izle/});
+  expect(screen.queryByTitle('Eser 6 resmî fragmanı')).toBeNull();
+  await user.click(open);
+  const frame=screen.getByTitle('Eser 6 resmî fragmanı');
+  expect(frame.tagName).toBe('IFRAME');
+  expect(frame.getAttribute('src')).toBe('https://www.youtube-nocookie.com/embed/fGGtWE12w8s?rel=0');
+  expect(screen.getByRole('button',{name:/Fragmanı kapat/}).getAttribute('aria-expanded')).toBe('true');
+  const fallback=screen.getByRole('link',{name:/YouTube üzerinde izle/});
+  expect(fallback.getAttribute('href')).toBe('https://www.youtube.com/watch?v=fGGtWE12w8s');
+  expect(fallback.getAttribute('rel')).toContain('noopener');
+  await user.click(screen.getByRole('button',{name:/Fragmanı kapat/}));
+  expect(screen.queryByTitle('Eser 6 resmî fragmanı')).toBeNull();
+});
+
+test('Türkiye external links render as separate safe links',async()=>{
+  const user=await choose();
+  await user.click(await screen.findByRole('button',{name:'Eser 6 detayını aç'}));
+  const links=await screen.findByLabelText('Türkiye bağlantıları');
+  const beyazperde=within(links).getByRole('link',{name:'Beyazperde · Orijinal Fragman'});
+  expect(beyazperde.getAttribute('href')).toBe('https://www.beyazperde.com/diziler/dizi-16835/video-19535909/');
+  expect(beyazperde.getAttribute('target')).toBe('_blank');
+  expect(within(links).getByRole('link',{name:'JustWatch Türkiye'}).getAttribute('href')).toBe('https://www.justwatch.com/tr/tv-sovu/12-maymun');
+  await user.click(screen.getByRole('button',{name:/Eser seçimine dön/}));
+  await user.click(await screen.findByRole('button',{name:'Eser 1 detayını aç'}));
+  await waitFor(()=>expect(requests.some(r=>r.url==='/api/contents/1')).toBe(true));
+  expect(screen.queryByLabelText('Türkiye bağlantıları')).toBeNull();
 });

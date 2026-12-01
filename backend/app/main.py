@@ -87,6 +87,7 @@ def content_dict(item, detail=False):
         data[field] = _iso(getattr(item, field))
     data["imdb_rating"] = float(item.imdb_rating) if item.imdb_rating is not None else None
     data["main_cast"] = item.main_cast or []
+    data["external_links"] = item.external_links or []
     data["episodes"] = (item.episodes or []) if detail else []
     return data
 
