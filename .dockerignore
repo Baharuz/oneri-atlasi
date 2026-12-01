@@ -1,0 +1,12 @@
+.git
+.gitignore
+.env
+**/.env
+**/__pycache__
+**/.pytest_cache
+**/.venv
+**/node_modules
+src/frontend/dist
+*.pyc
+*.log
+*.tsbuildinfo

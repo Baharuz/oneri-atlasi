@@ -1,0 +1,328 @@
+{
+  "items": [
+    {
+      "source": "local",
+      "source_id": "dizi-47",
+      "category": "dizi",
+      "image_url": "https://image.tmdb.org/t/p/w500/qFHEMbkbjHcA1PRS3jZq2hm5FYa.jpg",
+      "description": "James Cole, gelecekte neredeyse tüm insanlığı yok eden salgını durdurmak için geçmişe gönderilir; her sıçrama, nedenleri ve sonuçları birbirine daha da dolanan bir zaman çizgisi bırakır.",
+      "image_source_url": "https://www.themoviedb.org/tv/60948-12-monkeys",
+      "image_credit": "TMDB",
+      "creators": [
+        "Travis Fickett",
+        "Terry Matalas"
+      ],
+      "first_air_date": "2015-01-16",
+      "last_air_date": "2018-07-06",
+      "season_count": 4,
+      "episode_count": 47,
+      "runtime_status": "final",
+      "main_cast": [
+        "Aaron Stanford",
+        "Amanda Schull",
+        "Kirk Acevedo",
+        "Emily Hampshire",
+        "Barbara Sukowa"
+      ],
+      "imdb_rating": 7.7,
+      "imdb_rating_source": "https://www.imdb.com/title/tt3148266/",
+      "imdb_rating_captured_on": "2026-12-01",
+      "episodes_source_url": "https://api.tvmaze.com/shows/614/episodes",
+      "trailer_url": "https://www.youtube.com/watch?v=wZNcVYqnCFw",
+      "external_links": [
+        {
+          "label": "Beyazperde · Orijinal Fragman",
+          "url": "https://www.beyazperde.com/diziler/dizi-16835/video-19535909/"
+        },
+        {
+          "label": "JustWatch Türkiye · Türkiye'de nereden izlenir?",
+          "url": "https://www.justwatch.com/tr/tv-sovu/12-maymun"
+        }
+      ],
+      "episodes": [
+        {
+          "season": 1,
+          "number": 1,
+          "title": "Splinter",
+          "airdate": "2015-01-16"
+        },
+        {
+          "season": 1,
+          "number": 2,
+          "title": "Mentally Divergent",
+          "airdate": "2015-01-23"
+        },
+        {
+          "season": 1,
+          "number": 3,
+          "title": "Cassandra Complex",
+          "airdate": "2015-01-30"
+        },
+        {
+          "season": 1,
+          "number": 4,
+          "title": "Atari",
+          "airdate": "2015-02-06"
+        },
+        {
+          "season": 1,
+          "number": 5,
+          "title": "The Night Room",
+          "airdate": "2015-02-13"
+        },
+        {
+          "season": 1,
+          "number": 6,
+          "title": "The Red Forest",
+          "airdate": "2015-02-20"
+        },
+        {
+          "season": 1,
+          "number": 7,
+          "title": "The Keys",
+          "airdate": "2015-02-27"
+        },
+        {
+          "season": 1,
+          "number": 8,
+          "title": "Yesterday",
+          "airdate": "2015-03-06"
+        },
+        {
+          "season": 1,
+          "number": 9,
+          "title": "Tomorrow",
+          "airdate": "2015-03-13"
+        },
+        {
+          "season": 1,
+          "number": 10,
+          "title": "Divine Move",
+          "airdate": "2015-03-20"
+        },
+        {
+          "season": 1,
+          "number": 11,
+          "title": "Shonin",
+          "airdate": "2015-03-27"
+        },
+        {
+          "season": 1,
+          "number": 12,
+          "title": "Paradox",
+          "airdate": "2015-04-03"
+        },
+        {
+          "season": 1,
+          "number": 13,
+          "title": "Arms of Mine",
+          "airdate": "2015-04-10"
+        },
+        {
+          "season": 2,
+          "number": 1,
+          "title": "Year of the Monkey",
+          "airdate": "2016-04-18"
+        },
+        {
+          "season": 2,
+          "number": 2,
+          "title": "Primary",
+          "airdate": "2016-04-25"
+        },
+        {
+          "season": 2,
+          "number": 3,
+          "title": "One Hundred Years",
+          "airdate": "2016-05-02"
+        },
+        {
+          "season": 2,
+          "number": 4,
+          "title": "Emergence",
+          "airdate": "2016-05-09"
+        },
+        {
+          "season": 2,
+          "number": 5,
+          "title": "Bodies of Water",
+          "airdate": "2016-05-16"
+        },
+        {
+          "season": 2,
+          "number": 6,
+          "title": "Immortal",
+          "airdate": "2016-05-23"
+        },
+        {
+          "season": 2,
+          "number": 7,
+          "title": "Meltdown",
+          "airdate": "2016-05-30"
+        },
+        {
+          "season": 2,
+          "number": 8,
+          "title": "Lullaby",
+          "airdate": "2016-06-06"
+        },
+        {
+          "season": 2,
+          "number": 9,
+          "title": "Hyena",
+          "airdate": "2016-06-13"
+        },
+        {
+          "season": 2,
+          "number": 10,
+          "title": "Fatherland",
+          "airdate": "2016-06-20"
+        },
+        {
+          "season": 2,
+          "number": 11,
+          "title": "Resurrection",
+          "airdate": "2016-06-27"
+        },
+        {
+          "season": 2,
+          "number": 12,
+          "title": "Blood Washed Away",
+          "airdate": "2016-07-11"
+        },
+        {
+          "season": 2,
+          "number": 13,
+          "title": "Memory of Tomorrow",
+          "airdate": "2016-07-18"
+        },
+        {
+          "season": 3,
+          "number": 1,
+          "title": "Mother",
+          "airdate": "2017-05-19"
+        },
+        {
+          "season": 3,
+          "number": 2,
+          "title": "Guardians",
+          "airdate": "2017-05-19"
+        },
+        {
+          "season": 3,
+          "number": 3,
+          "title": "Enemy",
+          "airdate": "2017-05-19"
+        },
+        {
+          "season": 3,
+          "number": 4,
+          "title": "Brothers",
+          "airdate": "2017-05-19"
+        },
+        {
+          "season": 3,
+          "number": 5,
+          "title": "Causality",
+          "airdate": "2017-05-20"
+        },
+        {
+          "season": 3,
+          "number": 6,
+          "title": "Nature",
+          "airdate": "2017-05-20"
+        },
+        {
+          "season": 3,
+          "number": 7,
+          "title": "Nurture",
+          "airdate": "2017-05-20"
+        },
+        {
+          "season": 3,
+          "number": 8,
+          "title": "Masks",
+          "airdate": "2017-05-21"
+        },
+        {
+          "season": 3,
+          "number": 9,
+          "title": "Thief",
+          "airdate": "2017-05-21"
+        },
+        {
+          "season": 3,
+          "number": 10,
+          "title": "Witness",
+          "airdate": "2017-05-21"
+        },
+        {
+          "season": 4,
+          "number": 1,
+          "title": "The End",
+          "airdate": "2018-06-15"
+        },
+        {
+          "season": 4,
+          "number": 2,
+          "title": "Ouroboros",
+          "airdate": "2018-06-15"
+        },
+        {
+          "season": 4,
+          "number": 3,
+          "title": "45 RPM",
+          "airdate": "2018-06-15"
+        },
+        {
+          "season": 4,
+          "number": 4,
+          "title": "Legacy",
+          "airdate": "2018-06-22"
+        },
+        {
+          "season": 4,
+          "number": 5,
+          "title": "After",
+          "airdate": "2018-06-22"
+        },
+        {
+          "season": 4,
+          "number": 6,
+          "title": "Die Glocke",
+          "airdate": "2018-06-22"
+        },
+        {
+          "season": 4,
+          "number": 7,
+          "title": "Daughters",
+          "airdate": "2018-06-29"
+        },
+        {
+          "season": 4,
+          "number": 8,
+          "title": "Demons",
+          "airdate": "2018-06-29"
+        },
+        {
+          "season": 4,
+          "number": 9,
+          "title": "One Minute More",
+          "airdate": "2018-06-29"
+        },
+        {
+          "season": 4,
+          "number": 10,
+          "title": "The Beginning Part 1",
+          "airdate": "2018-07-06"
+        },
+        {
+          "season": 4,
+          "number": 11,
+          "title": "The Beginning Part 2",
+          "airdate": "2018-07-06"
+        }
+      ]
+    }
+  ]
+}
