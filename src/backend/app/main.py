@@ -21,7 +21,7 @@ logging.basicConfig(
 logger = logging.getLogger("oneri_atlasi")
 
 app = FastAPI(title="Öneri Atlası API")
-origin = os.getenv("FRONTEND_ORIGIN", "http://localhost:5173")
+origin = (os.getenv("FRONTEND_ORIGIN") or os.getenv("RENDER_EXTERNAL_URL") or "http://localhost:5173").rstrip("/")
 app.add_middleware(CORSMiddleware, allow_origins=[origin], allow_credentials=True, allow_methods=["GET", "POST", "PUT", "DELETE"], allow_headers=["Content-Type", "X-CSRF-Token"])
 
 
