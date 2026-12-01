@@ -351,7 +351,7 @@ def test_source_backed_catalog_details_preserve_manual_edits():
 def test_verified_details_serialized_with_episodes_only_on_detail():
     c=client()
     with Session() as db:
-        item=Content(category='dizi',title='Detay Serisi',description='Doğrulanmış ayrıntıları olan bir dizi.',genres=['bilimkurgu'],themes=['zaman'],moods=['karanlık'],year=2015,creators=['Travis Fickett'],imdb_rating=7.7,imdb_rating_source='https://www.imdb.com/title/tt3148266/',imdb_rating_captured_on=date(2026,12,1),first_air_date=date(2015,1,16),last_air_date=date(2018,7,6),season_count=1,episode_count=2,runtime_status='final',main_cast=['Aaron Stanford'],episodes=[{'season':1,'number':1,'title':'Pilot','airdate':'2015-01-16'},{'season':1,'number':2,'title':'Final','airdate':'2018-07-06'}],episodes_source_url='https://api.tvmaze.com/shows/614/episodes',trailer_url='https://www.youtube.com/watch?v=fGGtWE12w8s',external_links=[{'label':'JustWatch Türkiye','url':'https://www.justwatch.com/tr/tv-sovu/12-maymun'}],source='local',source_id='test-dizi-1')
+        item=Content(category='dizi',title='Detay Serisi',description='Doğrulanmış ayrıntıları olan bir dizi.',genres=['bilimkurgu'],themes=['zaman'],moods=['karanlık'],year=2015,creators=['Travis Fickett'],imdb_rating=7.7,imdb_rating_source='https://www.imdb.com/title/tt3148266/',imdb_rating_captured_on=date(2026,12,1),first_air_date=date(2015,1,16),last_air_date=date(2018,7,6),season_count=1,episode_count=2,runtime_status='final',main_cast=['Aaron Stanford'],episodes=[{'season':1,'number':1,'title':'Pilot','airdate':'2015-01-16'},{'season':1,'number':2,'title':'Final','airdate':'2018-07-06'}],episodes_source_url='https://api.tvmaze.com/shows/614/episodes',trailer_url='https://www.youtube.com/watch?v=wZNcVYqnCFw',external_links=[{'label':'JustWatch Türkiye','url':'https://www.justwatch.com/tr/tv-sovu/12-maymun'}],source='local',source_id='test-dizi-1')
         db.add(item);db.commit();content_id=item.id
     try:
         detail=c.get(f'/api/contents/{content_id}').json()
@@ -360,11 +360,11 @@ def test_verified_details_serialized_with_episodes_only_on_detail():
         assert detail['first_air_date']=='2015-01-16' and detail['last_air_date']=='2018-07-06'
         assert (detail['season_count'],detail['episode_count'],detail['runtime_status'])==(1,2,'final')
         assert detail['main_cast']==['Aaron Stanford'] and detail['episodes'][0]['title']=='Pilot'
-        assert detail['trailer_url']=='https://www.youtube.com/watch?v=fGGtWE12w8s'
+        assert detail['trailer_url']=='https://www.youtube.com/watch?v=wZNcVYqnCFw'
         assert detail['external_links']==[{'label':'JustWatch Türkiye','url':'https://www.justwatch.com/tr/tv-sovu/12-maymun'}]
         listed=next(row for row in c.get('/api/contents').json() if row['id']==content_id)
         assert listed['episodes']==[] and listed['imdb_rating']==7.7
-        assert listed['trailer_url']=='https://www.youtube.com/watch?v=fGGtWE12w8s'
+        assert listed['trailer_url']=='https://www.youtube.com/watch?v=wZNcVYqnCFw'
         assert next(row for row in c.get('/api/contents').json() if row['id']!=content_id)['imdb_rating'] is None
     finally:
         with Session() as db:

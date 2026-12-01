@@ -29,7 +29,7 @@ def _details(**overrides):
             "imdb_rating_source": "https://www.imdb.com/title/tt3148266/",
             "imdb_rating_captured_on": "2026-12-01",
             "episodes_source_url": "https://api.tvmaze.com/shows/614/episodes",
-            "trailer_url": "https://www.youtube.com/watch?v=fGGtWE12w8s",
+            "trailer_url": "https://www.youtube.com/watch?v=wZNcVYqnCFw",
             "external_links": [{"label": "Beyazperde · Orijinal Fragman", "url": "https://www.beyazperde.com/diziler/dizi-16835/video-19535909/"},
                                {"label": "JustWatch Türkiye", "url": "https://www.justwatch.com/tr/tv-sovu/12-maymun"}],
             "episodes": [{"season": 1, "number": 1, "title": "Pilot", "airdate": "2015-01-16"},
@@ -139,7 +139,7 @@ def test_manifest_applies_verified_details_idempotently(session):
     assert updated.main_cast == ["Oyuncu Bir", "Oyuncu İki"]
     assert [episode["title"] for episode in updated.episodes] == ["Pilot", "Final"]
     assert updated.creators == ["Bir Yaratıcı", "İkinci Yaratıcı"]
-    assert updated.trailer_url == "https://www.youtube.com/watch?v=fGGtWE12w8s"
+    assert updated.trailer_url == "https://www.youtube.com/watch?v=wZNcVYqnCFw"
     assert [link["label"] for link in updated.external_links] == ["Beyazperde · Orijinal Fragman", "JustWatch Türkiye"]
     assert apply_manifest(session, items) == []
     assert apply_manifest(session, [_item("film", 2)]) == []
@@ -158,8 +158,8 @@ def test_manifest_applies_verified_details_idempotently(session):
     ({"episodes": [{"season": 1, "number": 1, "title": "Pilot", "airdate": "2015-01-16"},
                    {"season": 1, "number": 1, "title": "Tekrar", "airdate": "2015-01-23"}]}, "tekrarlı"),
     ({"main_cast": [""]}, "metin listesi"),
-    ({"trailer_url": "http://www.youtube.com/watch?v=fGGtWE12w8s"}, "trailer_url"),
-    ({"trailer_url": "https://example.com/watch?v=fGGtWE12w8s"}, "trailer_url"),
+    ({"trailer_url": "http://www.youtube.com/watch?v=wZNcVYqnCFw"}, "trailer_url"),
+    ({"trailer_url": "https://example.com/watch?v=wZNcVYqnCFw"}, "trailer_url"),
     ({"trailer_url": "https://www.youtube.com/watch"}, "trailer_url"),
     ({"external_links": [{"label": "JustWatch", "url": "http://www.justwatch.com/tr/tv-sovu/12-maymun"}]}, "HTTPS"),
     ({"external_links": [{"label": "  ", "url": "https://www.justwatch.com/tr/tv-sovu/12-maymun"}]}, "label"),
