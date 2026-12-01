@@ -21,6 +21,7 @@ beforeEach(()=>{
     else if(url==='/api/me/history')data=[{id:9,created_at:'2026-11-24T10:00:00Z',sources:[{id:1,title:'Eser 1'},{id:2,title:'Eser 2'}],count:1}];
     else if(url==='/api/me/history/9')data={created_at:'2026-11-24T10:00:00Z',sources:items.slice(0,2),request:{answers:{mode:'discover'}},results:{film:[result]},missing_count:0,legacy:false};
     else if(url==='/api/recommend')data={film:[result]};
+    else if(/^\/api\/contents\/\d+$/.test(url)){const id=Number(url.split('/').pop());const base=items.find(item=>item.id===id);data=id===6?{...base,imdb_rating:7.7,imdb_rating_source:'https://www.imdb.com/title/tt3148266/',imdb_rating_captured_on:'2026-12-01',first_air_date:'2015-01-16',last_air_date:'2018-07-06',season_count:2,episode_count:3,runtime_status:'final',main_cast:['Aaron Stanford','Amanda Schull'],episodes:[{season:1,number:1,title:'Splinter',airdate:'2015-01-16'},{season:1,number:2,title:'Mentally Divergent',airdate:'2015-01-23'},{season:2,number:1,title:'Year of the Monkey',airdate:'2016-04-18'}],episodes_source_url:'https://api.tvmaze.com/shows/614/episodes'}:{...base};}
     else if(url==='/api/me/preferences'){account={...account,preferences:body};data={preferences:body};}
     else if(url.includes('/api/me/contents/')){const parts=url.split('/');const id=Number(parts[parts.length-2]);if(method==='DELETE')delete feedback[id];else feedback[id]=parts[parts.length-1];data={ok:true};}
     else return new Response(JSON.stringify({detail:'Bulunamadı'}),{status:404});
@@ -135,4 +136,31 @@ test('detail page uses the editorial layout and only real metadata',async()=>{
   await user.click(screen.getByRole('button',{name:'Öneri bul'}));
   await user.click(within(screen.getByRole('group',{name:'Hedef kategori seç'})).getByRole('button',{name:'Film'}));
   await waitFor(()=>expect(requests.find(r=>r.url==='/api/recommend')?.body.answers.categories).toEqual(['film']));
+});
+
+test('detail fetch adds IMDb snapshot and seasons only when the response has them',async()=>{
+  const user=await choose();
+  await user.click(screen.getByRole('button',{name:'Eser 1 detayını aç'}));
+  await screen.findByRole('heading',{name:'Eser 1'});
+  await waitFor(()=>expect(requests.some(r=>r.url==='/api/contents/1')).toBe(true));
+  expect(screen.queryByLabelText(/IMDb puanı/)).toBeNull();
+  expect(screen.queryByRole('group',{name:'Sezon seç'})).toBeNull();
+  await user.click(screen.getByRole('button',{name:/Eser seçimine dön/}));
+  await user.click(await screen.findByRole('button',{name:'Eser 6 detayını aç'}));
+  const card=await screen.findByLabelText('IMDb puanı 7,7/10');
+  expect(card.textContent).toContain('7,7');
+  expect(within(card).getByRole('link',{name:'Puan kaynağı'}).getAttribute('href')).toBe('https://www.imdb.com/title/tt3148266/');
+  expect(within(card).getByText('01.12.2026 itibarıyla')).toBeTruthy();
+  await screen.findByRole('group',{name:'Sezon seç'});
+  expect(screen.getByText('Splinter')).toBeTruthy();
+  await user.click(screen.getByRole('button',{name:'2. sezon'}));
+  expect(screen.getByText('Year of the Monkey')).toBeTruthy();
+  expect(screen.queryByText('Splinter')).toBeNull();
+  const info=screen.getByRole('complementary',{name:'Eser bilgileri'});
+  expect(within(info).getByText('2015–2018')).toBeTruthy();
+  expect(within(info).getByText('2 sezon')).toBeTruthy();
+  expect(within(info).getByText('3 bölüm')).toBeTruthy();
+  expect(within(info).getByText('Tamamlandı (final)')).toBeTruthy();
+  expect(within(info).getByText(/Aaron Stanford/)).toBeTruthy();
+  expect(screen.getByRole('link',{name:'Bölüm verisi: TVmaze'}).getAttribute('href')).toBe('https://api.tvmaze.com/shows/614/episodes');
 });
