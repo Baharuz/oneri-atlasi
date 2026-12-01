@@ -60,7 +60,7 @@ Tarayıcıda `http://localhost:5173` adresini açın. Vite `/api` isteklerini `l
 - Hesaplı: kayıt, giriş, çıkış, favori ekleme/çıkarma, kaydedilen eserler ve öneri geçmişi.
 - Kaydetme işlemi kullanıcının hesabına yazılır; geçici ekran seçimi profil kaydını değiştirmez.
 - API her kullanıcının özel kaydını oturumdaki kullanıcı kimliğiyle sınırlar. Şifreler Argon2 ile hashlenir.
-- Katalogda her kategoriden 125, toplam 500 eser vardır. Açıklamalar eser özelinde Türkçe hazırlanmıştır. Görseller resmî kapak/afiş değildir; eser adlarından ve etiketlerinden `app.catalog_art` ile üretilen özgün, temsili SVG'lerdir. Önce `src/backend` dizininde `python -m app.catalog_art`, ardından `python seed.py` çalıştırın. Seed, elle düzenlenmiş açıklamaları ve kullanıcı kayıtlarını korur; yerel katalog görsellerini proje görsellerine geçirir.
+- Katalogda her kategoriden 125, toplam 500 eser vardır. Açıklamalar eser özelinde Türkçe hazırlanmıştır. 500 eserin tamamı için internetten doğrulanmış resmî kapak/afiş görselleri (`Open Library`, `TVmaze`, `Steam`, `Wikipedia`) atıfları ve kaynak bağlantılarıyla eklenmiştir; yükleme hatası durumunda yerel `app.catalog_art` SVG'leri ve kategori simgesi yedek olarak korunur. Seed, elle düzenlenmiş açıklamaları ve kullanıcı kayıtlarını korur.
 - Kaydedilenler ekranı doğrudan `GET /api/me/saved` sonucunu gösterir. Görseli olan eserlerde kart ve detay ekranı kaynak atfını bağlantısıyla birlikte gösterir.
 
 ## Katalog denetimi

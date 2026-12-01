@@ -73,9 +73,12 @@ def audit(db, check_urls=False, client=None):
         if item.source == "local" and item.category in REPORT_CATEGORIES:
             expected_image = f"/art/{item.source_id}.svg"
             expected_source = f"https://github.com/Baharuz/oneri-atlasi/blob/main/src/frontend/public/art/{item.source_id}.svg"
-            if item.image_url != expected_image:
-                errors.append(f"#{item.id} image_url: yerel eser görseliyle uyuşmuyor")
-            else:
+            if isinstance(item.image_url, str) and item.image_url.startswith("https://"):
+                if not isinstance(item.image_source_url, str) or not item.image_source_url.startswith("https://"):
+                    errors.append(f"#{item.id} image_source_url: HTTPS kaynak bağlantısı gerekli")
+                if not (item.image_credit or "").strip():
+                    errors.append(f"#{item.id} image_credit: görsel kredisi boş")
+            elif item.image_url == expected_image:
                 problem = _url_error(None, item.image_url, True)
                 if problem:
                     errors.append(f"#{item.id} image_url: {problem}")
@@ -84,10 +87,12 @@ def audit(db, check_urls=False, client=None):
                     art_title = ET.parse(art).getroot().find("{http://www.w3.org/2000/svg}title")
                     if art_title is None or not art_title.text.startswith(item.title + " — "):
                         errors.append(f"#{item.id} image_url: SVG başlığı eserle uyuşmuyor")
-            if item.image_source_url != expected_source:
-                errors.append(f"#{item.id} image_source_url: kaynak bağlantısı uyuşmuyor")
-            if "proje içi kullanım" not in (item.image_credit or "").lower():
-                errors.append(f"#{item.id} image_credit: kullanım bilgisi yok")
+                if item.image_source_url != expected_source:
+                    errors.append(f"#{item.id} image_source_url: kaynak bağlantısı uyuşmuyor")
+                if "proje içi kullanım" not in (item.image_credit or "").lower():
+                    errors.append(f"#{item.id} image_credit: kullanım bilgisi yok")
+            else:
+                errors.append(f"#{item.id} image_url: HTTPS kapak veya yerel eser görseliyle uyuşmuyor")
     issues = quality_issues(db)
     for issue in issues:
         errors.append(f"#{issue['id']} {issue['title']}: {', '.join(issue['issues'])}")

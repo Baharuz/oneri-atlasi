@@ -50,9 +50,14 @@ def apply_details(db, manifest=DEFAULT_MANIFEST, overwrite=False):
         for field in DATE_FIELDS:
             if row.get(field) is not None:
                 _parse_date(row[field])
-        for field in ("imdb_rating_source", "episodes_source_url", "trailer_url"):
+        for field in ("imdb_rating_source", "episodes_source_url", "trailer_url", "image_url", "image_source_url"):
             if row.get(field) is not None and not _is_https(row[field]):
                 raise ValueError(f"{field} HTTPS olmalı")
+        if row.get("image_url") is not None:
+            if not (row.get("image_credit") or "").strip():
+                raise ValueError("image_url varsa image_credit gerekli")
+            if not _is_https(row.get("image_source_url")):
+                raise ValueError("image_url varsa image_source_url HTTPS olmalı")
         for field in INT_FIELDS:
             if row.get(field) is not None and (type(row[field]) is not int or row[field] <= 0):
                 raise ValueError(f"{field} pozitif tam sayı olmalı")
@@ -85,6 +90,10 @@ def apply_details(db, manifest=DEFAULT_MANIFEST, overwrite=False):
             item.main_cast = row["main_cast"]
         if row.get("external_links") and (overwrite or not item.external_links):
             item.external_links = row["external_links"]
+        if row.get("image_url") and (overwrite or not item.image_url or item.image_url.startswith("/art/")):
+            item.image_url = row["image_url"]
+            item.image_credit = row["image_credit"]
+            item.image_source_url = row["image_source_url"]
     db.flush()
 
 
@@ -98,6 +107,7 @@ def coverage(db):
         "with_trailer": sum(bool(item.trailer_url) for item in rows),
         "with_cast": sum(bool(item.main_cast) for item in rows),
         "with_seasons": sum(item.season_count is not None for item in rows),
+        "with_real_cover": sum(bool(item.image_url and item.image_url.startswith("https://")) for item in rows),
         "missing": [{"category": item.category, "title": item.title} for item in rows if item.year is None or not item.creators],
     }
 
