@@ -76,8 +76,19 @@ def set_cookies(response: Response, user_id: int):
     response.set_cookie("session", serializer.dumps(user_id), httponly=True, secure=COOKIE_SECURE, samesite=COOKIE_SAMESITE, max_age=604800)
     response.set_cookie("csrf", secrets.token_urlsafe(32), httponly=False, secure=COOKIE_SECURE, samesite=COOKIE_SAMESITE, max_age=604800)
 
-def content_dict(item):
-    return {field: getattr(item, field) for field in ("id", "category", "title", "description", "genres", "themes", "moods", "pace", "audience", "language", "year", "creators", "metadata_source_url", "image_url", "image_credit", "image_source_url", "source", "source_id")}
+VERIFIED_DETAIL_FIELDS = ("imdb_rating", "imdb_rating_source", "imdb_rating_captured_on", "first_air_date", "last_air_date", "season_count", "episode_count", "runtime_status", "main_cast", "episodes_source_url")
+
+def _iso(value):
+    return value.isoformat() if hasattr(value, "isoformat") else value
+
+def content_dict(item, detail=False):
+    data = {field: getattr(item, field) for field in ("id", "category", "title", "description", "genres", "themes", "moods", "pace", "audience", "language", "year", "creators", "metadata_source_url", "image_url", "image_credit", "image_source_url", "source", "source_id")}
+    for field in VERIFIED_DETAIL_FIELDS:
+        data[field] = _iso(getattr(item, field))
+    data["imdb_rating"] = float(item.imdb_rating) if item.imdb_rating is not None else None
+    data["main_cast"] = item.main_cast or []
+    data["episodes"] = (item.episodes or []) if detail else []
+    return data
 
 @app.get("/api/health")
 def health(): return {"ok": True}
@@ -135,7 +146,7 @@ def contents(q: str = "", category: str | None = None, db: Session = Depends(get
 def content_detail(content_id: int, db: Session = Depends(get_db)):
     item = db.get(Content, content_id)
     if not item or item.category not in CATEGORIES: raise HTTPException(404, "İçerik bulunamadı")
-    return content_dict(item)
+    return content_dict(item, detail=True)
 
 def account_memory(user, db, all_contents):
     """Read only this account's explicit signals and latest 20 recommendation requests."""

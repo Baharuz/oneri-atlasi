@@ -1,5 +1,5 @@
-from datetime import datetime, timezone
-from sqlalchemy import String, Integer, ForeignKey, UniqueConstraint, DateTime, JSON, Text
+from datetime import date, datetime, timezone
+from sqlalchemy import String, Integer, ForeignKey, UniqueConstraint, DateTime, Date, Float, JSON, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from .db import Base
 
@@ -35,6 +35,17 @@ class Content(Base):
     image_source_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
     source: Mapped[str] = mapped_column(String(30), default="local")
     source_id: Mapped[str] = mapped_column(String(100))
+    imdb_rating: Mapped[float | None] = mapped_column(Float, nullable=True)
+    imdb_rating_source: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    imdb_rating_captured_on: Mapped[date | None] = mapped_column(Date, nullable=True)
+    first_air_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    last_air_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    season_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    episode_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    runtime_status: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    main_cast: Mapped[list] = mapped_column(JSON, default=list)
+    episodes: Mapped[list] = mapped_column(JSON, default=list)
+    episodes_source_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
 
 class Tag(Base):
     __tablename__ = "tags"

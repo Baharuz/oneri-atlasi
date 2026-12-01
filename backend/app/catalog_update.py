@@ -9,10 +9,12 @@ Manifest biçimi:
                 "image_url": "https://...", "description": "...",
                 "image_source_url": "https://...", "image_credit": "..."}]}
 
-Yalnızca image_url, description, image_credit, image_source_url alanları güncellenir;
-ID, source/source_id, favoriler ve etiketler korunur.
+Yalnızca görsel/açıklama ve doğrulanmış ayrıntı alanları güncellenir; ID,
+source/source_id, favoriler ve etiketler korunur. Boş (None) alanlar mevcut
+DB değerini silmez.
 """
 import argparse
+import datetime
 import json
 from urllib.parse import urlparse
 
@@ -22,7 +24,12 @@ from .models import Content
 
 MVP_CATEGORIES = ("kitap", "film", "dizi", "oyun")
 REQUIRED_FIELDS = ("source", "source_id", "category", "image_url", "description", "image_credit", "image_source_url")
-UPDATE_FIELDS = ("image_url", "description", "image_credit", "image_source_url")
+DATE_FIELDS = ("imdb_rating_captured_on", "first_air_date", "last_air_date")
+COUNT_FIELDS = ("season_count", "episode_count")
+TEXT_DETAIL_FIELDS = ("runtime_status", "episodes_source_url", "imdb_rating_source")
+LIST_FIELDS = ("creators", "main_cast", "episodes")
+DETAIL_FIELDS = ("creators", *DATE_FIELDS, *COUNT_FIELDS, "runtime_status", "main_cast", "imdb_rating", "imdb_rating_source", "episodes", "episodes_source_url")
+UPDATE_FIELDS = ("image_url", "description", "image_credit", "image_source_url", *DETAIL_FIELDS)
 
 class ManifestError(ValueError):
     def __init__(self, errors):
@@ -47,6 +54,66 @@ def _looks_generated(title, description):
     if " bir atmosferle buluşturan " in text: return True
     return text.startswith(f"{title}: ") and " temalarını " in text
 
+def _parse_date(value):
+    try:
+        return datetime.date.fromisoformat(value)
+    except (TypeError, ValueError):
+        return None
+
+def _is_positive_int(value):
+    return isinstance(value, int) and not isinstance(value, bool) and value > 0
+
+def _jsonable(value):
+    return value.isoformat() if isinstance(value, (datetime.date, datetime.datetime)) else value
+
+def _validate_episodes(label, episodes, item, errors):
+    if not isinstance(episodes, list):
+        errors.append(f"{label}: episodes bir liste olmalı.")
+        return
+    seen, seasons = set(), set()
+    for index, episode in enumerate(episodes, 1):
+        if not isinstance(episode, dict):
+            errors.append(f"{label}: episodes[{index}] bir nesne değil.")
+            continue
+        season, number, title, airdate = episode.get("season"), episode.get("number"), episode.get("title"), episode.get("airdate")
+        if not _is_positive_int(season): errors.append(f"{label}: episodes[{index}] season pozitif tam sayı olmalı.")
+        if not _is_positive_int(number): errors.append(f"{label}: episodes[{index}] number pozitif tam sayı olmalı.")
+        if not isinstance(title, str) or not title.strip(): errors.append(f"{label}: episodes[{index}] bölüm başlığı boş olamaz.")
+        if airdate is not None and _parse_date(airdate) is None: errors.append(f"{label}: episodes[{index}] airdate ISO tarih (YYYY-MM-DD) olmalı.")
+        key = (season, number)
+        if key in seen: errors.append(f"{label}: episodes içinde tekrarlı sezon/bölüm: {season}x{number}.")
+        seen.add(key)
+        if _is_positive_int(season): seasons.add(season)
+    if item.get("episode_count") is not None and item["episode_count"] != len(episodes):
+        errors.append(f"{label}: episode_count ({item['episode_count']}) bölüm listesiyle ({len(episodes)}) uyuşmuyor.")
+    if item.get("season_count") is not None and seasons and item["season_count"] != len(seasons):
+        errors.append(f"{label}: season_count ({item['season_count']}) bölüm listesindeki sezon sayısıyla ({len(seasons)}) uyuşmuyor.")
+
+def _validate_details(item, label, errors):
+    for field in DATE_FIELDS:
+        if item.get(field) is not None and _parse_date(item[field]) is None:
+            errors.append(f"{label}: {field} ISO tarih (YYYY-MM-DD) olmalı.")
+    for field in TEXT_DETAIL_FIELDS:
+        if item.get(field) is not None and not isinstance(item[field], str):
+            errors.append(f"{label}: {field} metin olmalı.")
+    for field in ("imdb_rating_source", "episodes_source_url"):
+        if item.get(field) and not _is_https(item[field]): errors.append(f"{label}: {field} HTTPS bir URL olmalı.")
+    for field in COUNT_FIELDS:
+        if item.get(field) is not None and not _is_positive_int(item[field]): errors.append(f"{label}: {field} pozitif tam sayı olmalı.")
+    if item.get("runtime_status") is not None and not (item["runtime_status"] or "").strip(): errors.append(f"{label}: runtime_status boş olamaz.")
+    if item.get("imdb_rating") is not None:
+        rating = item["imdb_rating"]
+        if isinstance(rating, bool) or not isinstance(rating, (int, float)) or not 0 <= rating <= 10: errors.append(f"{label}: imdb_rating 0-10 arası sayı olmalı.")
+        if not _is_https(item.get("imdb_rating_source")): errors.append(f"{label}: imdb_rating varsa imdb_rating_source HTTPS olmalı.")
+        if _parse_date(item.get("imdb_rating_captured_on")) is None: errors.append(f"{label}: imdb_rating varsa imdb_rating_captured_on ISO tarih olmalı.")
+    for field in ("creators", "main_cast"):
+        value = item.get(field)
+        if value is not None and (not isinstance(value, list) or any(not isinstance(entry, str) or not entry.strip() for entry in value)):
+            errors.append(f"{label}: {field} boş olmayan metin listesi olmalı.")
+    if item.get("episodes") is not None: _validate_episodes(label, item["episodes"], item, errors)
+    first, last = _parse_date(item.get("first_air_date")), _parse_date(item.get("last_air_date"))
+    if first and last and last < first: errors.append(f"{label}: last_air_date first_air_date'den önce olamaz.")
+
 def find_record(db, item):
     return db.scalar(select(Content).where(Content.source == item.get("source"), Content.source_id == item.get("source_id")))
 
@@ -65,6 +132,7 @@ def validate_manifest(db, items):
         if item.get("image_source_url") and not _is_https(item["image_source_url"]): errors.append(f"{label}: image_source_url HTTPS bir URL olmalı.")
         if item.get("image_credit") is not None and not isinstance(item["image_credit"], str): errors.append(f"{label}: image_credit metin olmalı.")
         if "description" in item and isinstance(item["description"], str) and not item["description"].strip(): errors.append(f"{label}: açıklama boş olamaz.")
+        _validate_details(item, label, errors)
         key = (item.get("source"), item.get("source_id"))
         if key in seen: errors.append(f"{label}: tekrarlı anahtar (satır {seen[key]} ve {order}).")
         else: seen[key] = order
@@ -76,23 +144,30 @@ def validate_manifest(db, items):
         if _looks_generated(record.title, item.get("description")): errors.append(f"{label}: açıklama kalıp/otomatik metne benziyor.")
     return errors
 
+def _normalize(field, value):
+    if field in DATE_FIELDS and isinstance(value, str): return _parse_date(value)
+    return value.strip() if isinstance(value, str) else value
+
 def build_plan(db, items):
     plan = []
     for item in items:
         record = find_record(db, item)
         changes = {}
         for field in UPDATE_FIELDS:
-            if field in item:
-                new = item[field].strip() if isinstance(item[field], str) else item[field]
-                if getattr(record, field) != new: changes[field] = {"from": getattr(record, field), "to": new}
+            if field not in item: continue
+            raw = item[field]
+            if raw is None or raw == []: continue
+            new = _normalize(field, raw)
+            target = getattr(record, field)
+            if target != new: changes[field] = {"from": _jsonable(target), "to": _jsonable(new)}
         if changes: plan.append({"id": record.id, "source": record.source, "source_id": record.source_id, "title": record.title, "changes": changes})
     return plan
 
 def _set_fields(record, item):
     for field in UPDATE_FIELDS:
-        if field in item:
-            value = item[field]
-            setattr(record, field, value.strip() if isinstance(value, str) else value)
+        if field not in item: continue
+        if item[field] is None or item[field] == []: continue
+        setattr(record, field, _normalize(field, item[field]))
 
 def apply_manifest(db, items, write=True):
     """Doğrular; write=False ise yalnız plan döner. Hata halinde hiçbir değişiklik kalmaz."""

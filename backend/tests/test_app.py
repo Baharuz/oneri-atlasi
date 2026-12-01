@@ -1,6 +1,7 @@
 import os
 os.environ["DATABASE_URL"] = "sqlite+pysqlite:///:memory:"
 os.environ["FRONTEND_ORIGIN"] = "http://localhost:5173"
+from datetime import date
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
@@ -346,3 +347,22 @@ def test_source_backed_catalog_details_preserve_manual_edits():
         dune.year=1966;dune.creators=['Elle düzenlenmiş'];db.commit()
         seed(db)
         assert dune.year==1966 and dune.creators==['Elle düzenlenmiş']
+
+def test_verified_details_serialized_with_episodes_only_on_detail():
+    c=client()
+    with Session() as db:
+        item=Content(category='dizi',title='Detay Serisi',description='Doğrulanmış ayrıntıları olan bir dizi.',genres=['bilimkurgu'],themes=['zaman'],moods=['karanlık'],year=2015,creators=['Travis Fickett'],imdb_rating=7.7,imdb_rating_source='https://www.imdb.com/title/tt3148266/',imdb_rating_captured_on=date(2026,12,1),first_air_date=date(2015,1,16),last_air_date=date(2018,7,6),season_count=1,episode_count=2,runtime_status='final',main_cast=['Aaron Stanford'],episodes=[{'season':1,'number':1,'title':'Pilot','airdate':'2015-01-16'},{'season':1,'number':2,'title':'Final','airdate':'2018-07-06'}],episodes_source_url='https://api.tvmaze.com/shows/614/episodes',source='local',source_id='test-dizi-1')
+        db.add(item);db.commit();content_id=item.id
+    try:
+        detail=c.get(f'/api/contents/{content_id}').json()
+        assert detail['imdb_rating']==7.7 and detail['imdb_rating_captured_on']=='2026-12-01'
+        assert detail['imdb_rating_source']=='https://www.imdb.com/title/tt3148266/'
+        assert detail['first_air_date']=='2015-01-16' and detail['last_air_date']=='2018-07-06'
+        assert (detail['season_count'],detail['episode_count'],detail['runtime_status'])==(1,2,'final')
+        assert detail['main_cast']==['Aaron Stanford'] and detail['episodes'][0]['title']=='Pilot'
+        listed=next(row for row in c.get('/api/contents').json() if row['id']==content_id)
+        assert listed['episodes']==[] and listed['imdb_rating']==7.7
+        assert next(row for row in c.get('/api/contents').json() if row['id']!=content_id)['imdb_rating'] is None
+    finally:
+        with Session() as db:
+            db.delete(db.get(Content,content_id));db.commit()
