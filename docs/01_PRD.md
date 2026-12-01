@@ -45,4 +45,4 @@ Bu sürümde bilinçli olarak kapsam dışında bırakılan özellikler:
 - **Sosyal ağ özellikleri:** Herkese açık kullanıcı profilleri, takip etme, yorum yapma, puanlama veya paylaşılabilir koleksiyon linkleri.
 - **Ödeme, abonelik ve bildirim sistemleri:** E-posta doğrulama/şifre sıfırlama akışı, SMS/push bildirimleri.
 - **Yerel mobil uygulama (iOS/Android):** Mobil erişim duyarlı (responsive) web arayüzü ile sağlanır.
-- **Telifli resmî kapak/afiş barındırma:** Katalogdaki 500 eserin tamamı için yayın yılı, yaratıcı, IMDb puanı (film/dizi/oyun), sezon/bölüm (dizi) ve oEmbed doğrulamalı fragman metadata alanları tamamlanmıştır; ancak kapak görselleri telif güvenliği için özgün temsili SVG olarak tutulur.
+- **Kendi görsel barındırma CDN'i:** Katalogdaki 500 eserin tamamı için doğrulanmış kapak/afiş görselleri (`Open Library`, `TVmaze`, `Steam`, `Wikipedia`) kaynak atıflarıyla HTTPS üzerinden sunulur; harici görsel erişilemezse yerel SVG ve kategori simgesi yedek olarak gösterilir.

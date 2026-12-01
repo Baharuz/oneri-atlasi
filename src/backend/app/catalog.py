@@ -194,9 +194,10 @@ def seed(db):
     for item in items:
         if item.source == "local" and item.category in DATA:
             item.pace, item.audience = editorial_metadata(item.category, item.genres, item.themes, item.moods)
-            item.image_url = f"/art/{item.source_id}.svg"
-            item.image_source_url = f"https://github.com/Baharuz/oneri-atlasi/blob/main/src/frontend/public/art/{item.source_id}.svg"
-            item.image_credit = "Öneri Atlası özgün temsili görseli · Resmî kapak/afiş değil · Proje içi kullanım"
+            if not item.image_url or item.image_url.startswith("/art/"):
+                item.image_url = f"/art/{item.source_id}.svg"
+                item.image_source_url = f"https://github.com/Baharuz/oneri-atlasi/blob/main/src/frontend/public/art/{item.source_id}.svg"
+                item.image_credit = "Öneri Atlası özgün temsili görseli · Resmî kapak/afiş değil · Proje içi kullanım"
     from .catalog_details import apply_details
     apply_details(db)
     lookup = {(tag.kind, tag.name): tag.id for tag in db.scalars(select(Tag)).all()}

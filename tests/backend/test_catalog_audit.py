@@ -55,5 +55,8 @@ def test_full_seed_has_500_valid_records_and_art():
         assert any("tempo/hedef kitle" in error for error in audit(db)["errors"])
         db.rollback()
         item = db.query(Content).filter_by(source_id="oyun-125").one()
+        item.image_source_url = "http://insecure.invalid/yanlis"
+        assert any("HTTPS kaynak bağlantısı gerekli" in error for error in audit(db)["errors"])
+        item.image_url = "/art/oyun-125.svg"
         item.image_source_url = "https://example.invalid/yanlis"
         assert any("kaynak bağlantısı uyuşmuyor" in error for error in audit(db)["errors"])
