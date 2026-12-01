@@ -1,0 +1,57 @@
+# Test ve Kalite Güvencesi Raporu — Öneri Atlası
+
+## Test Stratejisi
+
+Projenin çekirdek iş mantığını, veri bütünlüğünü, güvenlik sınırlarını ve temel kullanıcı akışlarını güvence altına almak için çok katmanlı bir doğrulama stratejisi uygulanmıştır:
+
+1. **Backend API ve İş Mantığı Testleri (`tests/backend/test_app.py`):**
+   - Kimlik doğrulama, yinelenen e-posta reddi (`409 Conflict`), hatalı giriş reddi (`401`), CSRF/Origin koruması (`403`) ve hesaplar arası izolasyon.
+   - Çoklu kaynak (1–5 eser) doğrulaması, tekrarlı kaynak/geçersiz kategori/geçersiz özellik reddi (`422`).
+   - Aynı kategori ve kategoriler arası öneri sıralama kalitesi, tema/tür/atmosfer ağırlık etkisi, beğenmeme filtrelemesi ve geri alma (undo).
+   - Hesap hafızasının üst sınırlandırılması ve geçmiş öneri kayıtlarının orijinal sırayla yeniden açılması.
+   - Sağlık kontrolü (`/health` ve `/api/health`) ve detay uç noktası serileştirmesi.
+2. **Katalog Bütünlüğü ve Güncelleme Testleri (`tests/backend/test_catalog_*.py`):**
+   - 500 eserin kategori başına 125 kayıt kuralına uyumu, mükerrer başlık kontrolü, boş açıklama/görsel/kredi reddi ve SVG geçerliliği.
+   - Manifest güncellemelerinde `dry-run`, idempotency, doğrulama hatasında atomik rollback ve elle düzenlenmiş verilerin korunması.
+   - Harici sağlayıcı (TMDB/RAWG) anahtar yokluğunda sıfır ağ isteği ve hata mesajı temizleme kontrolleri.
+3. **Frontend Akış Testleri (`tests/frontend/main.test.tsx`):**
+   - Vitest + jsdom + React Testing Library ile gerçek React bileşenleri üzerinden: 5 eser seçme sınırı, kategori filtresinde seçim koruması, tercih/mod payload gönderimi, kart beğenmeme/geri alma, profil tercih kaydı, detay sayfası editoryal görünümü, IMDb/sezon gösterimi, isteğe bağlı fragman oynatıcı ve güvenli Türkiye dış bağlantıları.
+4. **Statik Kod Analizi (Lint & Tip Kontrolü) ve PostgreSQL CI Doğrulaması:**
+   - Backend için **Ruff** (`ruff check src/backend tests/backend`), Frontend için **TypeScript** (`npm run lint`) ve üretim derlemesi (`npm run build`).
+   - GitHub Actions CI hattında (`.github/workflows/ci.yml`) geçici **PostgreSQL 16** konteyneri üzerinde `alembic upgrade head`, `python seed.py` ve `python -m app.catalog_audit` doğrulaması.
+
+## Çalıştırma Komutları
+
+```bash
+# Backend linter (kök dizinden)
+ruff check src/backend tests/backend
+
+# Backend birim ve entegrasyon testleri (kök dizinden — pyproject.toml testpaths kullanır)
+python -m pytest -q
+
+# Katalog bütünlük denetimi (PostgreSQL üzerinde)
+cd src/backend && alembic upgrade head && python seed.py && python -m app.catalog_audit
+
+# Frontend linter, birim/akış testleri ve üretim derlemesi
+cd src/frontend && npm run lint && npm test && npm run build
+```
+
+## Test Sonuçları
+
+| Kontrol Katmanı | Kapsam / Dosya | Durum |
+| :--- | :--- | :---: |
+| **Backend Linter (Ruff)** | `src/backend/app/`, `src/backend/seed.py`, `tests/backend/` | Geçti (0 hata) |
+| **Backend Testleri (pytest)** | `tests/backend/test_app.py` (22) + `tests/backend/test_catalog_*.py` (33) | 55/55 Geçti |
+| **PostgreSQL Migration + Seed + Audit** | `0001`–`0008` geçişleri, 500 eserlik seed ve katalog denetimi | CI hattında PostgreSQL 16 ile doğrulanır |
+| **Frontend Linter (`tsc --noEmit`)** | `src/frontend/src/**/*.{ts,tsx}` | Geçti (0 hata) |
+| **Frontend Testleri (Vitest + RTL)** | `tests/frontend/main.test.tsx` | 10/10 Geçti |
+| **Frontend Derleme (`tsc -b && vite build`)** | TypeScript tip kontrolü ve üretim paketi | Geçti |
+
+*(Not: Güncel yeşil CI koşusunun tam çıktısı `SUBMISSION.json` içindeki `ci_run_url` bağlantısından izlenebilir.)*
+
+## Bilinen Kısıtlar
+
+- **Backend birim testleri SQLite üzerinde çalışır:** `pytest` hızlı çalışması için bellek içi SQLite kullanır; PostgreSQL uyumluluğu ise CI hattındaki ayrı `PostgreSQL migration, seed and catalog audit` adımıyla doğrulanır.
+- **Frontend testleri jsdom ortamındadır:** React bileşen akışları gerçek DOM ve sahte (mock) ağ yanıtlarıyla test edilir; piksel/görsel yerleşim ve gerçek tarayıcı (Playwright/Cypress) E2E testleri henüz otomatikleştirilmemiştir.
+- **Doğrulanmış ek metadata kapsamı:** 500 eserin temel katalog verisi ve temsili SVG görseli eksiksizdir; ancak yayın yılı/yaratıcı/IMDb puanı gibi doğrulanmış harici detaylar şu aşamada pilot eserler için tamamlanmıştır (kalan 491 eser arayüzde açıkça "doğrulanmadı" olarak işaretlenir).
+- **Ücretsiz bulut soğuk başlangıcı:** Uygulama ücretsiz barındırma katmanında uyku moduna geçtiğinde ilk `/health` veya sayfa isteği 30–60 saniye sürebilir.
