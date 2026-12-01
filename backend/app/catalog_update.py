@@ -26,9 +26,9 @@ MVP_CATEGORIES = ("kitap", "film", "dizi", "oyun")
 REQUIRED_FIELDS = ("source", "source_id", "category", "image_url", "description", "image_credit", "image_source_url")
 DATE_FIELDS = ("imdb_rating_captured_on", "first_air_date", "last_air_date")
 COUNT_FIELDS = ("season_count", "episode_count")
-TEXT_DETAIL_FIELDS = ("runtime_status", "episodes_source_url", "imdb_rating_source")
+TEXT_DETAIL_FIELDS = ("runtime_status", "episodes_source_url", "imdb_rating_source", "trailer_url")
 LIST_FIELDS = ("creators", "main_cast", "episodes")
-DETAIL_FIELDS = ("creators", *DATE_FIELDS, *COUNT_FIELDS, "runtime_status", "main_cast", "imdb_rating", "imdb_rating_source", "episodes", "episodes_source_url")
+DETAIL_FIELDS = ("creators", *DATE_FIELDS, *COUNT_FIELDS, "runtime_status", "main_cast", "imdb_rating", "imdb_rating_source", "episodes", "episodes_source_url", "trailer_url")
 UPDATE_FIELDS = ("image_url", "description", "image_credit", "image_source_url", *DETAIL_FIELDS)
 
 class ManifestError(ValueError):
@@ -48,6 +48,17 @@ def _is_https(value):
     if not isinstance(value, str) or not value.strip(): return False
     parsed = urlparse(value.strip())
     return parsed.scheme == "https" and bool(parsed.netloc)
+
+def _is_youtube_url(value):
+    if not _is_https(value): return False
+    parsed = urlparse(value.strip())
+    host = (parsed.hostname or "").lower()
+    if host in ("youtube.com", "www.youtube.com", "m.youtube.com"):
+        query = dict(part.split("=", 1) for part in parsed.query.split("&") if "=" in part)
+        return parsed.path == "/watch" and bool(query.get("v", "").strip())
+    if host == "youtu.be":
+        return len(parsed.path.strip("/")) >= 6 and "/" not in parsed.path.strip("/")
+    return False
 
 def _looks_generated(title, description):
     text = description or ""
@@ -98,6 +109,8 @@ def _validate_details(item, label, errors):
             errors.append(f"{label}: {field} metin olmalı.")
     for field in ("imdb_rating_source", "episodes_source_url"):
         if item.get(field) and not _is_https(item[field]): errors.append(f"{label}: {field} HTTPS bir URL olmalı.")
+    if item.get("trailer_url") and not _is_youtube_url(item["trailer_url"]):
+        errors.append(f"{label}: trailer_url https://www.youtube.com/watch?v=... veya https://youtu.be/... biçiminde olmalı.")
     for field in COUNT_FIELDS:
         if item.get(field) is not None and not _is_positive_int(item[field]): errors.append(f"{label}: {field} pozitif tam sayı olmalı.")
     if item.get("runtime_status") is not None and not (item["runtime_status"] or "").strip(): errors.append(f"{label}: runtime_status boş olamaz.")

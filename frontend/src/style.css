@@ -192,6 +192,9 @@ main:has(>.detailpage){padding-top:22px;background:radial-gradient(760px 360px a
 .detailhero.image-missing .herofallback{display:flex}
 .heroicon{font-size:40px;opacity:.7}
 .heroimage{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 32%;filter:brightness(.7) saturate(.85) contrast(1.04);transform:scale(1.02)}
+.detailherowrap{position:relative}
+.trailerlink{position:absolute;left:16px;bottom:16px;z-index:2;display:inline-flex;align-items:center;gap:8px;max-width:calc(100% - 32px);background:rgba(20,18,22,.82);border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:999px;padding:10px 18px;font-size:14px;font-weight:700;text-decoration:none;backdrop-filter:blur(6px)}
+.trailerlink:hover,.trailerlink:focus-visible{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .detaildesc{margin:24px 0 18px;font-size:18px;line-height:1.7;color:var(--text);max-width:64ch}
 .detailchips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}
 .detailchips span{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-size:14px;color:var(--text)}
@@ -221,7 +224,7 @@ main:has(>.detailpage){padding-top:22px;background:radial-gradient(760px 360px a
 footer{text-align:center;padding:26px 20px;color:var(--faint);border-top:1px solid var(--line);font-size:12.5px}
 @media(max-width:1100px){.detailgrid{grid-template-columns:220px minmax(0,1fr)}.detailside{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px 26px}.detailside section+section{border-top:0;padding-top:0}.detailside>a{border-top:0;padding-top:0}}
 @media(max-width:900px){.chooser{grid-template-columns:1fr}.selectionpanel{position:static}.detailgrid{grid-template-columns:1fr}.detailart{max-width:240px;width:100%}.detailhero{aspect-ratio:16/9}.homecategories{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:620px){.detailactions{grid-template-columns:1fr}.detailhead{padding:4px 0 20px;align-items:flex-start}.imdbcard{flex-direction:row;align-items:center;flex-wrap:wrap;gap:6px 12px}.imdbscore{font-size:21px}}
+@media(max-width:620px){.detailactions{grid-template-columns:1fr}.detailhead{padding:4px 0 20px;align-items:flex-start}.imdbcard{flex-direction:row;align-items:center;flex-wrap:wrap;gap:6px 12px}.imdbscore{font-size:21px}.trailerlink{left:12px;bottom:12px;max-width:calc(100% - 24px);font-size:13px;padding:8px 14px}}
 @media(max-width:650px){
   .top{flex-direction:column;align-items:flex-start;gap:6px}
   .top nav{gap:10px}

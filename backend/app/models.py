@@ -46,6 +46,7 @@ class Content(Base):
     main_cast: Mapped[list] = mapped_column(JSON, default=list)
     episodes: Mapped[list] = mapped_column(JSON, default=list)
     episodes_source_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    trailer_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
 
 class Tag(Base):
     __tablename__ = "tags"

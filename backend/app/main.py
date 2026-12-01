@@ -82,7 +82,7 @@ def _iso(value):
     return value.isoformat() if hasattr(value, "isoformat") else value
 
 def content_dict(item, detail=False):
-    data = {field: getattr(item, field) for field in ("id", "category", "title", "description", "genres", "themes", "moods", "pace", "audience", "language", "year", "creators", "metadata_source_url", "image_url", "image_credit", "image_source_url", "source", "source_id")}
+    data = {field: getattr(item, field) for field in ("id", "category", "title", "description", "genres", "themes", "moods", "pace", "audience", "language", "year", "creators", "metadata_source_url", "image_url", "image_credit", "image_source_url", "source", "source_id", "trailer_url")}
     for field in VERIFIED_DETAIL_FIELDS:
         data[field] = _iso(getattr(item, field))
     data["imdb_rating"] = float(item.imdb_rating) if item.imdb_rating is not None else None
