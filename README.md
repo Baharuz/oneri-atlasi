@@ -16,7 +16,7 @@ cp .env.example .env
 docker compose up --build
 ```
 
-Uygulama `http://localhost:8000` adresinde (health check: `http://localhost:8000/health`) veritabanı geçişleri (`alembic upgrade head`) ve 500 eserlik başlangıç kataloğu (`seed.py`) otomatik hazırlanarak ayağa kalkar.
+Uygulama `http://localhost:8000` adresinde (health check: `http://localhost:8000/health`) veritabanı geçişleri (`alembic upgrade head`) ve 500 eserlik başlangıç kataloğu (`seed.py`) otomatik hazırlanarak ayağa kalkar. `docker-compose.yml` içindeki `app` servisi, `.env` dosyasındaki yerel geliştirme (`localhost:5432` ve `http://localhost:5173`) değerlerinden etkilenmemesi için `DOCKER_DATABASE_URL` (`db:5432`) ve `DOCKER_FRONTEND_ORIGIN` (`http://localhost:8000`) değişkenlerini kullanır.
 
 ## Yerel Geliştirme Kurulumu (Windows / PowerShell)
 
@@ -95,7 +95,7 @@ Yeni doğrulanmış veri için aynı JSON biçiminde manifest oluşturup `python
 
 Arayüz otomatik testleri jsdom üzerinde çalışır; kamera/tarayıcı görsel testi değildir. Başlıca akışlar `tests/frontend/main.test.tsx` içindedir.
 
-GitHub Actions (`.github/workflows/ci.yml`) her push/PR için Python Ruff linter, backend pytest testleri (`tests/backend/`), geçici PostgreSQL 16 üzerinde migration + seed + katalog denetimi ile frontend TypeScript lint (`npm run lint`), Vitest akış testleri (`tests/frontend/`) ve üretim derlemesini çalıştırır.
+GitHub Actions (`.github/workflows/ci.yml`) her push/PR için Python Ruff linter, backend pytest testleri (`tests/backend/`), geçici PostgreSQL 16 üzerinde migration + seed + katalog denetimi ile frontend ESLint + TypeScript lint (`npm run lint`), Vitest akış testleri (`tests/frontend/`) ve üretim derlemesini çalıştırır.
 
 ## Proje Dokümantasyonu
 

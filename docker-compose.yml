@@ -22,12 +22,13 @@ services:
       db:
         condition: service_healthy
     environment:
-      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://onerici:onerici@db:5432/onerici}
+      DATABASE_URL: ${DOCKER_DATABASE_URL:-postgresql+psycopg://onerici:onerici@db:5432/onerici}
       SESSION_SECRET: ${SESSION_SECRET:-dev-only-change-me}
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
       COOKIE_SAMESITE: ${COOKIE_SAMESITE:-lax}
-      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:8000}
+      FRONTEND_ORIGIN: ${DOCKER_FRONTEND_ORIGIN:-http://localhost:8000}
       PORT: ${PORT:-8000}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
     ports:
       - "8000:8000"
     healthcheck:

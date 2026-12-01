@@ -17,7 +17,7 @@ Projenin çekirdek iş mantığını, veri bütünlüğünü, güvenlik sınırl
 3. **Frontend Akış Testleri (`tests/frontend/main.test.tsx`):**
    - Vitest + jsdom + React Testing Library ile gerçek React bileşenleri üzerinden: 5 eser seçme sınırı, kategori filtresinde seçim koruması, tercih/mod payload gönderimi, kart beğenmeme/geri alma, profil tercih kaydı, detay sayfası editoryal görünümü, IMDb/sezon gösterimi, isteğe bağlı fragman oynatıcı ve güvenli Türkiye dış bağlantıları.
 4. **Statik Kod Analizi (Lint & Tip Kontrolü) ve PostgreSQL CI Doğrulaması:**
-   - Backend için **Ruff** (`ruff check src/backend tests/backend`), Frontend için **TypeScript** (`npm run lint`) ve üretim derlemesi (`npm run build`).
+   - Backend için **Ruff** (`ruff check src/backend tests/backend`), Frontend için **ESLint + TypeScript** (`npm run lint`) ve üretim derlemesi (`npm run build`).
    - GitHub Actions CI hattında (`.github/workflows/ci.yml`) geçici **PostgreSQL 16** konteyneri üzerinde `alembic upgrade head`, `python seed.py` ve `python -m app.catalog_audit` doğrulaması.
 
 ## Çalıştırma Komutları
@@ -43,9 +43,10 @@ cd src/frontend && npm run lint && npm test && npm run build
 | **Backend Linter (Ruff)** | `src/backend/app/`, `src/backend/seed.py`, `tests/backend/` | Geçti (0 hata) |
 | **Backend Testleri (pytest)** | `tests/backend/test_app.py` (22) + `tests/backend/test_catalog_*.py` (33) | 55/55 Geçti |
 | **PostgreSQL Migration + Seed + Audit** | `0001`–`0008` geçişleri, 500 eserlik seed ve katalog denetimi | CI hattında PostgreSQL 16 ile doğrulanır |
-| **Frontend Linter (`tsc --noEmit`)** | `src/frontend/src/**/*.{ts,tsx}` | Geçti (0 hata) |
+| **Frontend Linter (`eslint src && tsc --noEmit`)** | `src/frontend/src/**/*.{ts,tsx}` | Geçti (0 hata, 0 uyarı) |
 | **Frontend Testleri (Vitest + RTL)** | `tests/frontend/main.test.tsx` | 10/10 Geçti |
 | **Frontend Derleme (`tsc -b && vite build`)** | TypeScript tip kontrolü ve üretim paketi | Geçti |
+| **Docker Compose Smoke Testi** | `cp .env.example .env && docker compose up --build` (`/health`, SPA, `/api/contents`) | CI hattında otomatik doğrulanır |
 
 *(Not: Güncel yeşil CI koşusunun tam çıktısı `SUBMISSION.json` içindeki `ci_run_url` bağlantısından izlenebilir.)*
 

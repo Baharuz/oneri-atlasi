@@ -88,19 +88,16 @@ export function App(){
   }
 
   const [mode,setMode]=useState<Mode>('close'),[resultMode,setResultMode]=useState<Mode>('close');
-  const [features,setFeatures]=useState<string[]>([]),[moods,setMoods]=useState<string[]>([]);
+  const [rawFeatures,setFeatures]=useState<string[]>([]),[rawMoods,setMoods]=useState<string[]>([]);
   const availableThemes=[...new Set(selectedItems.flatMap(item=>item.themes))];
   const availableGenres=[...new Set(selectedItems.flatMap(item=>item.genres))];
   const availableMoods=[...new Set(selectedItems.flatMap(item=>item.moods))];
-  const selectionKey=selectedItems.map(item=>item.id).sort((a,b)=>a-b).join(',');
-  useEffect(()=>{
-    setFeatures(current=>current.filter(tag=>selectedItems.some(item=>item.themes.includes(tag)||item.genres.includes(tag))));
-    setMoods(current=>current.filter(tag=>selectedItems.some(item=>item.moods.includes(tag))));
-  },[selectionKey]);
+  const features=rawFeatures.filter(tag=>availableThemes.includes(tag)||availableGenres.includes(tag));
+  const moods=rawMoods.filter(tag=>availableMoods.includes(tag));
   function togglePreference(kind:'features'|'moods',tag:string){
     const current=kind==='features'?features:moods;
     if(!current.includes(tag)&&current.length>=(kind==='features'?20:10)){setNotice('Bu tercih grubunda seçim sınırına ulaştın.');return;}
-    (kind==='features'?setFeatures:setMoods)(previous=>previous.includes(tag)?previous.filter(value=>value!==tag):[...previous,tag]);
+    (kind==='features'?setFeatures:setMoods)(()=>current.includes(tag)?current.filter(value=>value!==tag):[...current,tag]);
   }
 
   useEffect(()=>{api<User>('/me').then(setUser).catch(()=>{});api<Content[]>('/contents').then(setItems).catch(()=>setCatalogError(true)).finally(()=>setCatalogBusy(false))},[]);

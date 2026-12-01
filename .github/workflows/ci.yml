@@ -69,7 +69,7 @@ jobs:
       - name: Install frontend dependencies
         run: npm ci
 
-      - name: Run TypeScript linter / typecheck
+      - name: Run ESLint and TypeScript check
         run: npm run lint
 
       - name: Run frontend tests (Vitest)
@@ -77,3 +77,33 @@ jobs:
 
       - name: Build production bundle
         run: npm run build
+
+  docker-compose-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Start full stack with .env.example via Docker Compose
+        run: |
+          cp .env.example .env
+          docker compose up --build -d
+
+      - name: Wait for /health and verify SPA + API
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/health; then
+              echo ""
+              break
+            fi
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:8000/health | grep -q '"database":"ok"'
+          curl -fsS http://127.0.0.1:8000/ | grep -q '<div id="root"></div>'
+          curl -fsS "http://127.0.0.1:8000/api/contents?q=Dune" | grep -q '"Dune"'
+
+      - name: Tear down Docker Compose stack
+        if: always()
+        run: |
+          docker compose logs app || true
+          docker compose down -v
