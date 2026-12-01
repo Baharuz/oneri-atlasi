@@ -343,7 +343,7 @@ def test_source_backed_catalog_details_preserve_manual_edits():
         seed(db)
         report=coverage(db)
         assert report['total']==500 and report['with_year']==500 and report['with_creators']==500 and report['missing']==[]
-        assert report['with_imdb']>=340 and report['with_trailer']>=75 and report['with_seasons']==125 and report['with_real_cover']==500
+        assert report['with_imdb']>=340 and report['with_trailer']>=370 and report['with_seasons']==125 and report['with_real_cover']==500
         dune=db.query(Content).filter_by(category='kitap',title='Dune').one()
         assert dune.year==1965 and dune.creators==['Frank Herbert']
         dune.year=1966;dune.creators=['Elle düzenlenmiş'];db.commit()
