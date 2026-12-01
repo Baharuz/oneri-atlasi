@@ -342,7 +342,8 @@ def test_source_backed_catalog_details_preserve_manual_edits():
     with sessionmaker(bind=isolated)() as db:
         seed(db)
         report=coverage(db)
-        assert report['total']==500 and report['with_year']==9 and report['with_creators']==9
+        assert report['total']==500 and report['with_year']==500 and report['with_creators']==500 and report['missing']==[]
+        assert report['with_imdb']>=340 and report['with_trailer']>=75 and report['with_seasons']==125
         dune=db.query(Content).filter_by(category='kitap',title='Dune').one()
         assert dune.year==1965 and dune.creators==['Frank Herbert']
         dune.year=1966;dune.creators=['Elle düzenlenmiş'];db.commit()
@@ -366,7 +367,7 @@ def test_verified_details_serialized_with_episodes_only_on_detail():
         listed=next(row for row in c.get('/api/contents').json() if row['id']==content_id)
         assert listed['episodes']==[] and listed['imdb_rating']==7.7
         assert listed['trailer_url']=='https://www.youtube.com/watch?v=wZNcVYqnCFw'
-        assert next(row for row in c.get('/api/contents').json() if row['id']!=content_id)['imdb_rating'] is None
+        assert next(row for row in c.get('/api/contents').json() if row['id']!=content_id and row['category']=='kitap')['imdb_rating'] is None
     finally:
         with Session() as db:
             db.delete(db.get(Content,content_id));db.commit()

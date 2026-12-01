@@ -54,5 +54,5 @@ cd src/frontend && npm run lint && npm test && npm run build
 
 - **Backend birim testleri SQLite üzerinde çalışır:** `pytest` hızlı çalışması için bellek içi SQLite kullanır; PostgreSQL uyumluluğu ise CI hattındaki ayrı `PostgreSQL migration, seed and catalog audit` adımıyla doğrulanır.
 - **Frontend testleri jsdom ortamındadır:** React bileşen akışları gerçek DOM ve sahte (mock) ağ yanıtlarıyla test edilir; piksel/görsel yerleşim ve gerçek tarayıcı (Playwright/Cypress) E2E testleri henüz otomatikleştirilmemiştir.
-- **Doğrulanmış ek metadata kapsamı:** 500 eserin temel katalog verisi ve temsili SVG görseli eksiksizdir; ancak yayın yılı/yaratıcı/IMDb puanı gibi doğrulanmış harici detaylar şu aşamada pilot eserler için tamamlanmıştır (kalan 491 eser arayüzde açıkça "doğrulanmadı" olarak işaretlenir).
+- **Fragman kapsamı:** 500/500 eserin tamamı doğrulanmış yayın yılı, yaratıcı ve kaynak bağlantısına; 346 eser (125 film, 125 dizi, 96 oyun) resmî IMDb puanına; 125/125 dizi TVmaze sezon/bölüm/durum/oyuncu bilgisine sahiptir. YouTube oEmbed doğrulamasından geçen 81 eserin fragmanı mevcuttur; doğrulanmamış fragman bağlantıları uydurulmaz.
 - **Ücretsiz bulut soğuk başlangıcı:** Uygulama ücretsiz barındırma katmanında uyku moduna geçtiğinde ilk `/health` veya sayfa isteği 30–60 saniye sürebilir.

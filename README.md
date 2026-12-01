@@ -89,7 +89,7 @@ Kaydedilen ve beğenilen eserler tekilleştirilir; tema/atmosfer katkıları ese
 
 Profilim'de her geçmiş kaydının kaynak adları ve öneri sayısı görünür. Sonuçları aç, saklanmış sırayı ve yeni kayıtlarda saklanmış gerekçeleri gösterir; yeni öneri üretmez. Katalogdan kaldırılmış sonuçlar belirtilir. Kaydedilenlerden açılan detayın geri düğmesi Kaydedilenlere döner.
 
-`alembic upgrade head` ardından `python seed.py` çalıştırın. Kaynak bağlantıları `src/backend/data/catalog-details.json` içinde tutulan 9 eserin ilk yayın/çıkış yılı ve yazar/yönetmen/yaratıcı/geliştirici bilgisi doğrulanmıştır. Kalan 491 eser için bu veri tamamlanmamıştır. Eksik alanlar tahmin edilmez; detay ekranı doğrulanmadığını belirtir. Elle düzenlenmiş metadata seed ile korunur.
+`alembic upgrade head` ardından `python seed.py` çalıştırın. Kaynak bağlantıları `src/backend/data/catalog-details.json` içinde tutulan **500/500 eserin tamamının** ilk yayın/çıkış yılı ve yazar/yönetmen/yaratıcı/geliştirici bilgisi (Wikidata, Open Library, Steam ve resmî kaynaklarla) doğrulanmıştır. Ayrıca 125/125 film, 125/125 dizi ve 96/125 oyun için resmî IMDb puanı, 125/125 dizi için TVmaze sezon/bölüm/yayın tarihi/oyuncu bilgisi ve YouTube oEmbed ile doğrulanmış 81 fragman bağlantısı kataloğa işlenmiştir. Eksik kalan alanlar tahmin edilmez; elle düzenlenmiş metadata seed ile korunur.
 
 Yeni doğrulanmış veri için aynı JSON biçiminde manifest oluşturup `python -m app.catalog_details dosya.json` ile dry-run yapın; `--apply` kalıcı yazar. `--overwrite` mevcut elle düzenlenmiş bilgileri de değiştirir. Kaynak, kategori, başlık, yıl ve eser sahibi alanları doğrulanır. Komut kapsam raporunu da verir.
 
