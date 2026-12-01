@@ -151,6 +151,7 @@ test('detail fetch adds IMDb snapshot and seasons only when the response has the
   expect(card.textContent).toContain('7,7');
   expect(within(card).getByRole('link',{name:'Puan kaynağı'}).getAttribute('href')).toBe('https://www.imdb.com/title/tt3148266/');
   expect(within(card).getByText('01.12.2026 itibarıyla')).toBeTruthy();
+  await user.click(screen.getByRole('tab',{name:/Bölümler/}));
   await screen.findByRole('group',{name:'Sezon seç'});
   expect(screen.getByText('Splinter')).toBeTruthy();
   await user.click(screen.getByRole('button',{name:'2. sezon'}));
