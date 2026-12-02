@@ -43,3 +43,11 @@ Projenin gereksinim incelemesinden kod geliştirmeye, test yazımına ve teslim 
 - **YZ'nin Hatası:** Tema ve atmosfer tercihlerinin yanında seçilen tür (`genre`) özelliklerinin öneri skoruna katkı sağlarken yanlış ağırlık grubundan hesaplanması nedeniyle aynı ve farklı kategorilerdeki tür eşleşmelerinde beklenen sıralama farkı oluşmadı.
 - **Tespit Yöntemi:** Gerçek eser çiftleriyle (*Dune → film*, *Arrival → oyun*, *Dark → kitap*) öneri kalitesi kontrolü yapılırken fark edildi.
 - **İnsan Müdahalesi ve Çözüm:** `src/backend/app/recommend.py` içinde tür eşleşme ağırlığı düzeltildi (aynı kategori `3`, kategoriler arası `2,5`) ve gerilemeyi önlemek için `test_genre_feature_changes_score_for_same_and_cross_categories` birim testi eklendi (`3603d6f`).
+
+### Konu sınıflandırması geliştirmesi
+
+Kullanıcı isteği: "konuları ekleyip ona göre sınıflandırma ekleyelim". Codex ile konu alanı, migration, kontrollü sözlük, ayrı API ve arayüz akışı eklendi. Atmosfer/tür etiketinden zombi gibi somut konuların tahmin edilmesi yerine açık editoryal atamalar seçildi. İlk kapsam 69 eserle sınırlandı; katalogdaki tüm eserlerin sınıflandırıldığı iddia edilmedi. Eser seçmeden konu seçimi ve ilgisiz sonuçları dışlama otomatik testlerle doğrulandı.
+
+### Konu önerilerini geliştirme
+
+Katalogdaki mevcut Türkçe konu özetleri incelenerek sınıflandırma genişletildi. Salgın/zombi ve zaman yolculuğu/zaman döngüsü ayrımları korundu. Kaynak özetlerindeki konu bilgileriyle editoryal atamalar yapıldı; bilinmeyen eser bilgileri webden alınmış veya doğrulanmış gibi sunulmadı. Tüm eserlerin kapsandığı iddia edilmedi. Kontrollü metin çözümlemenin sınırlamaları görünür yapıldı; yanlış veya bilinmeyen taleplerin sessizce genel öneriye dönüşmemesi test edildi.

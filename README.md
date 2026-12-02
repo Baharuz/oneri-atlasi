@@ -105,3 +105,13 @@ GitHub Actions (`.github/workflows/ci.yml`) her push/PR için Python Ruff linter
 - [Test ve Kalite Güvencesi Raporu](docs/04_TEST_REPORT.md)
 - [YZ Asistan Kuralları](AGENTS.md)
 - [Teslim Özeti (SUBMISSION.json)](SUBMISSION.json)
+
+### Etiket puanlaması kalite iyileştirmesi
+
+Eşleşen etiketler katalogdaki sıklıklarına göre sınırlı IDF ağırlığı alır; çok etiketli adaylarda beş etiket üzerindeki toplam eşleşme puanı karekök uzunluk düzeltmesiyle dengelenir. Tekrarlı etiketler bir kez sayılır. Önce/sonra örnekleri ve bilinen kalite sınırları: [puanlama karşılaştırması](docs/oneri-puanlama-karsilastirma.md).
+
+### Konuya göre keşfet
+
+`src/backend` altında `alembic upgrade head` ve `python seed.py` çalıştırın (`0009`). Eser seçim ekranında **Konuya göre keşfet** alanından eser seçmeden konu seçilebilir; arama konu adlarını filtreler. Birden fazla seçim tüm konuları içeren eserleri getirir. Mevcut önerilerin altında ayrıca **Konusu benzer eserler** bulunur; detayda atanan konular gösterilir. Editoryal sınıflandırma 40 başlıkta 328/500 eseri kapsar. Konusu henüz atanmamış kayıtlar bu ayrı listelerde görünmez. Konu atamaları `src/backend/app/topics.py` dosyasındadır.
+
+Konu aramasında “zombi olsun yeter” ve “uzay ama zombi olmasın” gibi kontrollü ifadeler de kullanılabilir. Tanınan ve yorumlanmayan sözcükler açıkça gösterilir; rastgele serbest metin anlamsal modeli kullanılmaz. Konuların tümü/en az biri eşleştirmesi, istenmeyen konuları dışlama ve kategori başına 8/16/24 sonuç desteklenir. Sıralama sınırlı konu nadirliği, konu örtüşme oranı ve küçük bir tema katkısı kullanır; görseller ve açıklamalarla kartlar gösterilir.

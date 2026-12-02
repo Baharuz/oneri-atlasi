@@ -22,6 +22,7 @@ class Content(Base):
     title: Mapped[str] = mapped_column(String(200), index=True)
     description: Mapped[str] = mapped_column(Text)
     genres: Mapped[list] = mapped_column(JSON, default=list)
+    topics: Mapped[list] = mapped_column(JSON, default=list)
     themes: Mapped[list] = mapped_column(JSON, default=list)
     moods: Mapped[list] = mapped_column(JSON, default=list)
     pace: Mapped[str | None] = mapped_column(String(20), nullable=True)
