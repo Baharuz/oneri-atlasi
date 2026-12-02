@@ -105,3 +105,7 @@ GitHub Actions (`.github/workflows/ci.yml`) her push/PR için Python Ruff linter
 - [Test ve Kalite Güvencesi Raporu](docs/04_TEST_REPORT.md)
 - [YZ Asistan Kuralları](AGENTS.md)
 - [Teslim Özeti (SUBMISSION.json)](SUBMISSION.json)
+
+### Etiket puanlaması kalite iyileştirmesi
+
+Eşleşen etiketler katalogdaki sıklıklarına göre sınırlı IDF ağırlığı alır; çok etiketli adaylarda beş etiket üzerindeki toplam eşleşme puanı karekök uzunluk düzeltmesiyle dengelenir. Tekrarlı etiketler bir kez sayılır. Önce/sonra örnekleri ve bilinen kalite sınırları: [puanlama karşılaştırması](docs/oneri-puanlama-karsilastirma.md).
