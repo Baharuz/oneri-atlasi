@@ -56,3 +56,9 @@ cd src/frontend && npm run lint && npm test && npm run build
 - **Frontend testleri jsdom ortamındadır:** React bileşen akışları gerçek DOM ve sahte (mock) ağ yanıtlarıyla test edilir; piksel/görsel yerleşim ve gerçek tarayıcı (Playwright/Cypress) E2E testleri henüz otomatikleştirilmemiştir.
 - **Katalog zenginleştirme kapsamı:** 500/500 eserin tamamı doğrulanmış yayın yılı, yaratıcı, kapak görseli ve kaynak bağlantısına; 346 eser (125 film, 125 dizi, 96 oyun) resmî IMDb puanına; 125/125 dizi TVmaze sezon/bölüm/durum/oyuncu bilgisine; 375 eser (125/125 film, 125/125 dizi, 124/125 oyun, 1 kitap) YouTube oEmbed doğrulamalı fragman bağlantısına sahiptir.
 - **Ücretsiz bulut soğuk başlangıcı:** Uygulama ücretsiz barındırma katmanında uyku moduna geçtiğinde ilk `/health` veya sayfa isteği 30–60 saniye sürebilir.
+
+### Konu sınıflandırması doğrulaması
+
+Yerel doğrulama: 63 backend testi, Ruff, 11 frontend testi, ESLint/TypeScript ve üretim derlemesi başarılı. SQLite üzerinde `0001`–`0009` migration + seed + 500 eser katalog denetimi başarılı. Yeni geçiş PostgreSQL üzerinde bu turda ayrıca çalıştırılmadı; CI kontrolü gereklidir.
+
+Zombi isteğinde yalnızca zombi konusu atanmış eserler, birden fazla konu için kesişim, geçersiz konu/kategori/kaynak reddi, kaynak ve beğenilmeyenleri dışlama, seed tekrarında ek editoryal atamaları koruma ve eser seçmeden arayüzden konu isteği test edildi. Outer Wilds → kitap konu önerileri Leviathan Uyanıyor ve Otostopçunun Galaksi Rehberi; yalnız genel keşif teması nedeniyle Simyacı bu ayrı listede görünmez. Gerçek tarayıcı görsel kontrolü bu turda yapılmadı.

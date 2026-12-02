@@ -198,6 +198,9 @@ def seed(db):
                 item.image_url = f"/art/{item.source_id}.svg"
                 item.image_source_url = f"https://github.com/Baharuz/oneri-atlasi/blob/main/src/frontend/public/art/{item.source_id}.svg"
                 item.image_credit = "Öneri Atlası özgün temsili görseli · Resmî kapak/afiş değil · Proje içi kullanım"
+    from .topics import classify_topics
+    for item in db.scalars(select(Content)).all():
+        item.topics = sorted(set(item.topics or []) | set(classify_topics(item.category, item.title)))
     from .catalog_details import apply_details
     apply_details(db)
     lookup = {(tag.kind, tag.name): tag.id for tag in db.scalars(select(Tag)).all()}

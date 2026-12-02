@@ -46,3 +46,7 @@ Bu sürümde bilinçli olarak kapsam dışında bırakılan özellikler:
 - **Ödeme, abonelik ve bildirim sistemleri:** E-posta doğrulama/şifre sıfırlama akışı, SMS/push bildirimleri.
 - **Yerel mobil uygulama (iOS/Android):** Mobil erişim duyarlı (responsive) web arayüzü ile sağlanır.
 - **Kendi görsel barındırma CDN'i:** Katalogdaki 500 eserin tamamı için doğrulanmış kapak/afiş görselleri (`Open Library`, `TVmaze`, `Steam`, `Wikipedia`) kaynak atıflarıyla HTTPS üzerinden sunulur; harici görsel erişilemezse yerel SVG ve kategori simgesi yedek olarak gösterilir.
+
+### Konuya göre keşif
+
+Eser seçmeden kontrollü konu listesinden seçim yapılabilir. Birden fazla konu birlikte seçilirse hepsi zorunludur; sonuç yoksa ilgisiz eserlerle doldurulmaz. Kaynak eserle öneri ekranının altında ayrıca konusu benzer eserler gösterilir. İlk sınıflandırma 15 başlıkta 69/500 eseri kapsar. Serbest metinden anlamsal çıkarım bu aşamanın kapsamında değildir; arama yalnız konu adlarını filtreler.

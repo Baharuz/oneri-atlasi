@@ -135,3 +135,13 @@ Hata kodları: `401` (yetkisiz/hatalı giriş), `403` (CSRF veya Origin doğrula
 - **Bağlam:** Harici medya API'lerine çalışma anında bağımlılık hem hız sınırlarına (rate limit) hem de telif/kırık görsel bağlantılarına yol açmaktadır.
 - **Karar:** 500 eserlik katalog yerel kontrollü veriden `seed.py` ile idempotent biçimde veritabanına yazılır; görseller `app.catalog_art` ile üretilen özgün temsili SVG dosyaları olarak sunulur ve doğrulanmış dış metadata yalnızca kaynak bağlantılı manifestlerle (`catalog_details.py`) eklenir.
 - **Gerekçe:** Kırık dış görsel veya API kesintisi riskini ortadan kaldırır, telif/atıf kurallarına uyumu şeffaf kılar ve `python -m app.catalog_audit` ile otomatik denetlenebilir.
+
+### Konu sınıflandırması
+
+`contents.topics` JSON alanı `0009` geçişiyle eklenir. `app.topics.TOPICS` kontrollü editoryal konu sözlüğüdür; otomatik tür/atmosfer tahmininden ayrıdır. Seed, mevcut konu atamalarını koruyarak sözlükteki atamaları birleştirir. Yanlış atamalar hem sözlükte hem veritabanında düzeltilmelidir. Yeni migration sonrası seed zorunludur.
+
+- `GET /api/topics`: konu adları ve sınıflandırılmış kayıt sayıları.
+- `POST /api/topics/recommend`: `source_ids`, `topics`, `categories`. Açıkça seçilen konular AND filtresidir. Konu seçilmezse kaynakların ortak konu adayları aranır. Kaynaklar ve beğenilmeyenler dışlanır; gerekçede gerçek ortak konu gösterilir. Oturumlu isteklerde CSRF/Origin korunur.
+- Bu ayrı keşif isteği öneri geçmişine yazılmaz; mevcut etiket öneri akışı ve geçmişi korunur.
+
+İlk kapsam: zombi salgını, zaman döngüsü, zamanda yolculuk, uzay yolculuğu, dünya dışı yaşamla karşılaşma, yapay zekâ ve bilinç, baskıcı toplum, iktidar mücadelesi, suç soruşturması, çiftçilik, ıssız ortamda hayatta kalma, simülasyon, hafıza, yas, büyücülük eğitimi. Atama yokluğu konunun eserde kesinlikle bulunmadığı anlamına gelmez. Bu sınıflandırma editoryaldir; kullanıcı memnuniyeti veya tam katalog kapsaması iddia edilmez.
