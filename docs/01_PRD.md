@@ -49,4 +49,4 @@ Bu sürümde bilinçli olarak kapsam dışında bırakılan özellikler:
 
 ### Konuya göre keşif
 
-Eser seçmeden kontrollü konu listesinden seçim yapılabilir. Birden fazla konu birlikte seçilirse hepsi zorunludur; sonuç yoksa ilgisiz eserlerle doldurulmaz. Kaynak eserle öneri ekranının altında ayrıca konusu benzer eserler gösterilir. İlk sınıflandırma 15 başlıkta 69/500 eseri kapsar. Serbest metinden anlamsal çıkarım bu aşamanın kapsamında değildir; arama yalnız konu adlarını filtreler.
+Eser seçmeden kontrollü konu listesinden seçim yapılabilir. Birden fazla konu birlikte seçilirse hepsi zorunludur; sonuç yoksa ilgisiz eserlerle doldurulmaz. Kaynak eserle öneri ekranının altında ayrıca konusu benzer eserler gösterilir. Güncel sınıflandırma 40 başlıkta 328/500 eseri kapsar. Tanımlı eş anlamlılar ve konu sonrası olumsuzluk ifadeleri işlenir; yorumlanmayan sözcükler kullanıcıya gösterilir. Rastgele serbest metinden anlamsal çıkarım yapılmaz. Tümü/en az biri eşleştirmesi ve istenmeyen konu dışlama seçilebilir.

@@ -47,3 +47,7 @@ Projenin gereksinim incelemesinden kod geliştirmeye, test yazımına ve teslim 
 ### Konu sınıflandırması geliştirmesi
 
 Kullanıcı isteği: "konuları ekleyip ona göre sınıflandırma ekleyelim". Codex ile konu alanı, migration, kontrollü sözlük, ayrı API ve arayüz akışı eklendi. Atmosfer/tür etiketinden zombi gibi somut konuların tahmin edilmesi yerine açık editoryal atamalar seçildi. İlk kapsam 69 eserle sınırlandı; katalogdaki tüm eserlerin sınıflandırıldığı iddia edilmedi. Eser seçmeden konu seçimi ve ilgisiz sonuçları dışlama otomatik testlerle doğrulandı.
+
+### Konu önerilerini geliştirme
+
+Katalogdaki mevcut Türkçe konu özetleri incelenerek sınıflandırma genişletildi. Salgın/zombi ve zaman yolculuğu/zaman döngüsü ayrımları korundu. Kaynak özetlerindeki konu bilgileriyle editoryal atamalar yapıldı; bilinmeyen eser bilgileri webden alınmış veya doğrulanmış gibi sunulmadı. Tüm eserlerin kapsandığı iddia edilmedi. Kontrollü metin çözümlemenin sınırlamaları görünür yapıldı; yanlış veya bilinmeyen taleplerin sessizce genel öneriye dönüşmemesi test edildi.

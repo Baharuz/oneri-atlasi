@@ -62,3 +62,17 @@ cd src/frontend && npm run lint && npm test && npm run build
 Yerel doğrulama: 63 backend testi, Ruff, 11 frontend testi, ESLint/TypeScript ve üretim derlemesi başarılı. SQLite üzerinde `0001`–`0009` migration + seed + 500 eser katalog denetimi başarılı. Yeni geçiş PostgreSQL üzerinde bu turda ayrıca çalıştırılmadı; CI kontrolü gereklidir.
 
 Zombi isteğinde yalnızca zombi konusu atanmış eserler, birden fazla konu için kesişim, geçersiz konu/kategori/kaynak reddi, kaynak ve beğenilmeyenleri dışlama, seed tekrarında ek editoryal atamaları koruma ve eser seçmeden arayüzden konu isteği test edildi. Outer Wilds → kitap konu önerileri Leviathan Uyanıyor ve Otostopçunun Galaksi Rehberi; yalnız genel keşif teması nedeniyle Simyacı bu ayrı listede görünmez. Gerçek tarayıcı görsel kontrolü bu turda yapılmadı.
+
+### Geliştirilmiş konu keşfi doğrulaması
+
+Temiz seed ile 40 konu ve 328/500 sınıflandırılmış eser doğrulandı. 172 eser henüz sınıflandırılmamıştır. 68 backend ve 13 frontend testi, Ruff, ESLint/TypeScript, üretim derlemesi ve 500 eser katalog denetimi başarılıdır. Konu nadirliği ve kapsam oranıyla sıralama, all/any seçimi, dışlama, Türkçe/ASCII eş anlamlılar, olumsuzluk, 300 karakter sınırı, bilinmeyen talepler, çelişen filtreler, CSRF ve eski sonuçları gizleme test edildi. Gerçek tarayıcı görsel kontrolü ve PostgreSQL üzerinde yeni bir koşu bu turda yapılmadı. Şema önceki `0009` ile aynıdır.
+
+Örnek gözlemler:
+- `zombi olsun yeter`: yalnız zombi konusu atanmış eserler. `Veba` gibi sadece salgın anlatan eserler dahil edilmez.
+- `uzay ama zombi olmasın`: uzay yolculuğu zorunlu, zombi konusu dışlanır.
+- Outer Wilds → kitap: 2001: Bir Uzay Destanı, Leviathan Uyanıyor, Mars Yıllıkları, Otostopçunun Galaksi Rehberi.
+- Outer Wilds → oyun: Majora's Mask ve Oxenfree zaman döngüsü üzerinden öne çıkar. Bu benzerlik aynı oynanış veya aynı hikâye iddiası değildir.
+- Stardew Valley → kitap/film/dizi: çiftçilik konusunda aday yoksa boş döner; yalnız sıcak atmosferi olan dizilerle doldurulmaz.
+- The Last of Us → kitap: Körlük, Veba ve İstasyon On Bir yalnız ortak salgın konusu üzerinden gelebilir; zombi isteğinde gelemez. Gerekçe bu ayrımı gösterir.
+
+Bu editoryal örnekler kullanıcı memnuniyeti ölçümü değildir; metin çözümleme tanımlı sözlük ve basit olumsuzluk kalıplarıyla sınırlıdır.

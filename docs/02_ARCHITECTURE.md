@@ -145,3 +145,13 @@ Hata kodları: `401` (yetkisiz/hatalı giriş), `403` (CSRF veya Origin doğrula
 - Bu ayrı keşif isteği öneri geçmişine yazılmaz; mevcut etiket öneri akışı ve geçmişi korunur.
 
 İlk kapsam: zombi salgını, zaman döngüsü, zamanda yolculuk, uzay yolculuğu, dünya dışı yaşamla karşılaşma, yapay zekâ ve bilinç, baskıcı toplum, iktidar mücadelesi, suç soruşturması, çiftçilik, ıssız ortamda hayatta kalma, simülasyon, hafıza, yas, büyücülük eğitimi. Atama yokluğu konunun eserde kesinlikle bulunmadığı anlamına gelmez. Bu sınıflandırma editoryaldir; kullanıcı memnuniyeti veya tam katalog kapsaması iddia edilmez.
+
+### Konu keşfi genişletmesi
+
+40 kontrollü başlık, 328 eser. `topic_query.resolve_query` Türkçe karakterleri normalleştirir, en uzun eş anlamlıları önce eşleştirir ve konu sonrasındaki “olmasın/istemiyorum/olmayan/hariç” gibi olumsuzlukları dışlama olarak işler. Bu sınırlı çözümleyici genel amaçlı dil anlama değildir. Yorumlanmayan sözcükler `unparsed` ile döner.
+
+- `GET /api/topics` ayrıca kategori bazında sayıları döndürür.
+- `GET /api/topics/resolve?q=...` tanınan, dışlanan ve yorumlanmayan sözcükleri döndürür.
+- `POST /api/topics/recommend` ayrıca `query` (en fazla 300 karakter), `excluded_topics` (en fazla 5), `match` (`all`/`any`), `limit` (1–24) kabul eder. Metin ve açık listeler birleştirilip doğrulanır. Aynı konu hem istenip hem dışlanamaz. Yalnız dışlama ile kaynaksız arama yapılmaz.
+
+Eşleşme koşullarını geçen eserlerde nadir konuların ağırlığı sınırlanır. Kaynak/istek kapsamı ve ağırlıklı konu Jaccard örtüşmesi sıralamayı belirler; kaynak tema benzerliği en fazla 0,75 puan katkı verir. Konu eşleşmesi olmayan adaylar bu katkıyla önerilemez. Sonuçlarda gerçek `matched_topics` ve bunlardan oluşturulan gerekçe bulunur; skor olasılık değildir.
