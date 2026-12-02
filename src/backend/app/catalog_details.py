@@ -86,6 +86,10 @@ def apply_details(db, manifest=DEFAULT_MANIFEST, overwrite=False):
         for field in ("runtime_status", "episodes_source_url", "trailer_url"):
             if row.get(field) is not None and (overwrite or getattr(item, field) is None):
                 setattr(item, field, row[field])
+        # Manifest'te alan açıkça null ise değer temizlenir: "fragman yok" durumu
+        # böyle ifade edilir; aksi halde eski (bozuk) URL katalogda kalırdı.
+        if "trailer_url" in row and row["trailer_url"] is None and item.trailer_url is not None:
+            item.trailer_url = None
         if row.get("main_cast") and (overwrite or not item.main_cast):
             item.main_cast = row["main_cast"]
         if row.get("external_links") and (overwrite or not item.external_links):
