@@ -1,7 +1,7 @@
 import logging
 import os
 from pathlib import Path
-from fastapi import FastAPI, Depends, HTTPException, Request, Response
+from fastapi import Query, FastAPI, Depends, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -13,6 +13,8 @@ from itsdangerous import URLSafeTimedSerializer, BadSignature, SignatureExpired
 from .db import get_db
 from .models import User, Content, Interaction, RecommendationRun
 from .recommend import recommend
+from .topics import TOPICS, topic_recommend
+from .topic_query import resolve_query
 
 logging.basicConfig(
     level=os.getenv("LOG_LEVEL", "INFO").upper(),
@@ -101,7 +103,7 @@ def _iso(value):
     return value.isoformat() if hasattr(value, "isoformat") else value
 
 def content_dict(item, detail=False):
-    data = {field: getattr(item, field) for field in ("id", "category", "title", "description", "genres", "themes", "moods", "pace", "audience", "language", "year", "creators", "metadata_source_url", "image_url", "image_credit", "image_source_url", "source", "source_id", "trailer_url")}
+    data = {field: getattr(item, field) for field in ("id", "category", "title", "description", "genres", "topics", "themes", "moods", "pace", "audience", "language", "year", "creators", "metadata_source_url", "image_url", "image_credit", "image_source_url", "source", "source_id", "trailer_url")}
     for field in VERIFIED_DETAIL_FIELDS:
         data[field] = _iso(getattr(item, field))
     data["imdb_rating"] = float(item.imdb_rating) if item.imdb_rating is not None else None
@@ -231,6 +233,60 @@ def recommendations(data: RecommendInput, request: Request, db: Session = Depend
     if user:
         db.add(RecommendationRun(user_id=user.id, request_data=data.model_dump(), results=output)); db.commit()
     return output
+
+class TopicInput(BaseModel):
+    query: str = Field(default="", max_length=300)
+    excluded_topics: list[str] = Field(default_factory=list, max_length=5)
+    match: str = "all"
+    limit: int = Field(default=8, ge=1, le=24)
+    source_ids: list[int] = Field(default_factory=list, max_length=5)
+    topics: list[str] = Field(default_factory=list, max_length=5)
+    categories: list[str] = Field(default_factory=lambda: list(CATEGORIES))
+
+
+@app.get("/api/topics")
+def available_topics(db: Session = Depends(get_db)):
+    items = db.scalars(select(Content).where(Content.category.in_(CATEGORIES))).all()
+    return [{"name": topic, "count": sum(topic in (item.topics or []) for item in items),
+             "categories": {category: sum(topic in (item.topics or []) and item.category == category for item in items) for category in CATEGORIES}}
+            for topic in TOPICS]
+
+
+@app.get("/api/topics/resolve")
+def resolve_topics(q: str = Query(default="", max_length=300)):
+    return resolve_query(q)
+
+
+@app.post("/api/topics/recommend", dependencies=[Depends(csrf)])
+def topic_recommendations(data: TopicInput, request: Request, db: Session = Depends(get_db)):
+    if not data.categories or not set(data.categories) <= set(CATEGORIES):
+        raise HTTPException(422, "Geçersiz kategori")
+    parsed = resolve_query(data.query)
+    topics = sorted(set(data.topics) | set(parsed['topics']))
+    excluded = sorted(set(data.excluded_topics) | set(parsed['excluded_topics']))
+    if data.match not in {"all", "any"}:
+        raise HTTPException(422, "Geçersiz konu eşleştirme modu")
+    if len(topics) > 5 or len(excluded) > 5:
+        raise HTTPException(422, "En fazla 5 konu seçebilir veya dışlayabilirsin")
+    if set(topics) & set(excluded):
+        raise HTTPException(422, "Aynı konu hem istenen hem dışlanan olamaz")
+    if data.query.strip() and not parsed['topics'] and not parsed['excluded_topics']:
+        raise HTTPException(422, "İsteğinde tanınan konu yok. Konu listesinden seçim yapabilirsin")
+    if not (set(topics) | set(excluded)) <= set(TOPICS):
+        raise HTTPException(422, "Geçersiz konu")
+    if not data.source_ids and not topics:
+        raise HTTPException(422, "Bir konu veya kaynak eser seçmelisiniz")
+    if len(set(data.source_ids)) != len(data.source_ids):
+        raise HTTPException(422, "Tekrarlı kaynak")
+    items = db.scalars(select(Content).where(Content.category.in_(CATEGORIES))).all()
+    sources = [item for item in items if item.id in data.source_ids]
+    if len(sources) != len(data.source_ids):
+        raise HTTPException(422, "İçerik bulunamadı")
+    user = optional_user(request, db)
+    feedback, _, _ = account_memory(user, db, items)
+    groups = topic_recommend(items, sources, topics, data.categories, feedback, excluded, data.match, data.limit)
+    return {category: [{**row, "content": content_dict(row["content"])} for row in rows] for category, rows in groups.items()}
+
 
 @app.put("/api/me/contents/{content_id}/{kind}", dependencies=[Depends(csrf)])
 def interaction(content_id: int, kind: str, user: User = Depends(current_user), db: Session = Depends(get_db)):

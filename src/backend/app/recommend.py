@@ -1,9 +1,24 @@
-from collections import defaultdict
+from collections import Counter, defaultdict
+from math import log, sqrt
 
 LABELS = {"siyasi entrika":"siyasi entrika", "ayrıntılı evren":"ayrıntılı evren"}
 
 def recommend(contents, sources, answers, profile=None, feedback=None, remembered=None, past_answers=None):
     """Weighted tag overlap with bounded novelty. Scores are ranking signals, not probabilities."""
+    # Materialize once: callers may provide generators. Count each typed tag once
+    # per work; mood and genre labels must not share document frequencies.
+    contents = list(contents)
+    frequencies = Counter(
+        (kind, tag)
+        for item in contents
+        for kind, tags in (("theme", item.themes), ("mood", item.moods), ("genre", item.genres))
+        for tag in set(tags)
+    )
+    def relevance(kind, tag):
+        # Bounded IDF: distinctive overlap matters more, but a rare typo cannot
+        # overwhelm explicit preferences or the rest of the source evidence.
+        return min(2.5, 1 + log((len(contents) + 1) / (frequencies[(kind, tag)] + 1)) / 3)
+
     profile = profile or {}
     feedback = feedback or {}
     weights = defaultdict(float)
@@ -11,9 +26,9 @@ def recommend(contents, sources, answers, profile=None, feedback=None, remembere
     source_paces = {(item.category, item.pace) for item in sources if item.pace}
     source_audiences = {(item.category, item.audience) for item in sources if item.audience}
     for item in sources:
-        for tag in item.themes: weights[("theme", tag)] += 2
-        for tag in item.moods: weights[("mood", tag)] += 1
-        for tag in item.genres:
+        for tag in set(item.themes): weights[("theme", tag)] += 2
+        for tag in set(item.moods): weights[("mood", tag)] += 1
+        for tag in set(item.genres):
             weights[("genre", item.category, tag)] += 3
             weights[("cross_genre", tag)] += 2.5
     # Account signals are averaged so a large library cannot overwhelm this request.
@@ -45,23 +60,28 @@ def recommend(contents, sources, answers, profile=None, feedback=None, remembere
             if item.category != category or item.id in source_ids or feedback.get(item.id) == "dislike": continue
             matches = []
             score = 0.0
-            for tag in item.themes:
-                value = weights[("theme", tag)]
+            for tag in set(item.themes):
+                value = weights[("theme", tag)] * relevance("theme", tag)
                 if value: score += value; matches.append((value, tag))
-            for tag in item.moods:
-                value = weights[("mood", tag)]
+            for tag in set(item.moods):
+                value = weights[("mood", tag)] * relevance("mood", tag)
                 if value: score += value; matches.append((value, tag))
-            for tag in item.genres:
-                value = weights[("genre", category, tag)] or weights[("cross_genre", tag)]
+            for tag in set(item.genres):
+                value = (weights[("genre", category, tag)] or weights[("cross_genre", tag)]) * relevance("genre", tag)
                 if value: score += value; matches.append((value, tag))
             if not matches: continue
+            # Gentle length normalization prevents broadly tagged candidates from
+            # winning merely by accumulating tags. Extra matches still help.
+            tag_count = sum(len(set(tags)) for tags in (item.themes, item.moods, item.genres))
+            score /= sqrt(max(1, tag_count / 5))
             if (category, item.pace) in source_paces: score += 0.5
             if (category, item.audience) in source_audiences: score += 0.25
             if feedback.get(item.id) == "like": score += 2
             if mode == "surprise": score += min(2, len(set(item.themes) - set(answers.get("features", []))))
             elif mode == "discover": score += min(1, len(set(item.themes) - set(answers.get("features", []))))
             matches.sort(reverse=True)
-            reason = " ve ".join(tag for _, tag in matches[:2]) + " tercihlerinle örtüştüğü için önerildi."
+            strongest = list(dict.fromkeys(tag for _, tag in matches))[:2]
+            reason = " ve ".join(strongest) + " tercihlerinle örtüştüğü için önerildi."
             scored.append((score, item, reason))
         scored.sort(key=lambda row: (-row[0], row[1].title))
         if mode in ("discover", "surprise"):
