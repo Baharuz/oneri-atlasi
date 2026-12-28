@@ -22,7 +22,7 @@ flowchart LR
 
 ## Veritabanı Şeması (ERD)
 
-Şema değişiklikleri `src/backend/migrations/versions/` altında `0001_initial` → `0008_external_links` zinciriyle Alembic üzerinden yönetilir.
+Şema değişiklikleri `src/backend/migrations/versions/` altında `0001_initial` → `0009_topics` zinciriyle Alembic üzerinden yönetilir.
 
 ```mermaid
 erDiagram
@@ -119,7 +119,7 @@ Hata kodları: `401` (yetkisiz/hatalı giriş), `403` (CSRF veya Origin doğrula
 ### ADR-01: Kalıcı Veritabanı Olarak SQLite Yerine PostgreSQL 16 Seçimi
 - **Bağlam:** Uygulama hem yerel geliştirmede hem de bulut ortamında eşzamanlı kullanıcı kayıtları, favoriler, geri bildirimler ve JSON tabanlı öneri geçmişi (`RecommendationRun`) tutmaktadır.
 - **Karar:** Üretim ve geliştirme ortamında **PostgreSQL 16 + Alembic** kullanılmasına, hızlı birim testlerinde ise bellek içi SQLite (`sqlite+pysqlite:///:memory:`) kullanılmasına karar verildi.
-- **Gerekçe:** PostgreSQL, MVCC tabanlı eşzamanlı yazma güvenliği, zengin JSON desteği ve bulut platformlarına (Render/Railway/Neon) doğrudan geçiş kolaylığı sunar. Alembic geçişleri şema evrimini (`0001`–`0008`) tekrarlanabilir ve güvenli hâle getirir.
+- **Gerekçe:** PostgreSQL, MVCC tabanlı eşzamanlı yazma güvenliği, zengin JSON desteği ve bulut platformlarına (Render/Railway/Neon) doğrudan geçiş kolaylığı sunar. Alembic geçişleri şema evrimini (`0001`–`0009`) tekrarlanabilir ve güvenli hâle getirir.
 
 ### ADR-02: Mikroservis Yerine Tek Depo ve Tek FastAPI Uygulaması
 - **Bağlam:** Küçük bir ekip tarafından 4–5 haftalık sürede katalog, kimlik doğrulama, öneri algoritması ve ön yüz akışlarının birlikte teslim edilmesi gerekmektedir.
