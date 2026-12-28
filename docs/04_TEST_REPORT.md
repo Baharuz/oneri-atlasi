@@ -41,14 +41,14 @@ cd src/frontend && npm run lint && npm test && npm run build
 | Kontrol Katmanı | Kapsam / Dosya | Durum |
 | :--- | :--- | :---: |
 | **Backend Linter (Ruff)** | `src/backend/app/`, `src/backend/seed.py`, `tests/backend/` | Geçti (0 hata) |
-| **Backend Testleri (pytest)** | `tests/backend/test_app.py` (22) + `tests/backend/test_catalog_*.py` (33) | 55/55 Geçti |
-| **PostgreSQL Migration + Seed + Audit** | `0001`–`0008` geçişleri, 500 eserlik seed ve katalog denetimi | CI hattında PostgreSQL 16 ile doğrulanır |
+| **Backend Testleri (pytest)** | `tests/backend/` altındaki 9 test modülü | 70/70 Geçti (yerel, 28 Aralık 2026) |
+| **PostgreSQL Migration + Seed + Audit** | `0001`–`0009` geçişleri, 500 eserlik seed ve katalog denetimi | Yeşil CI hattında PostgreSQL 16 ile doğrulandı |
 | **Frontend Linter (`eslint src && tsc --noEmit`)** | `src/frontend/src/**/*.{ts,tsx}` | Geçti (0 hata, 0 uyarı) |
-| **Frontend Testleri (Vitest + RTL)** | `tests/frontend/main.test.tsx` | 10/10 Geçti |
+| **Frontend Testleri (Vitest + RTL)** | `tests/frontend/main.test.tsx` ve `topics.test.tsx` | 13/13 Geçti (yerel, 28 Aralık 2026) |
 | **Frontend Derleme (`tsc -b && vite build`)** | TypeScript tip kontrolü ve üretim paketi | Geçti |
 | **Docker Compose Smoke Testi** | `cp .env.example .env && docker compose up --build` (`/health`, SPA, `/api/contents`) | CI hattında otomatik doğrulanır |
 
-*(Not: Güncel yeşil CI koşusunun tam çıktısı `SUBMISSION.json` içindeki `ci_run_url` bağlantısından izlenebilir.)*
+*(Not: Bu raporun düzenlendiği anda son görülen yeşil CI koşusu `SUBMISSION.json` içindeki `ci_run_url` bağlantısından izlenebilir. Yeni PR ve birleştirme sonrasında bağlantı tekrar güncellenmelidir.)*
 
 ## Bilinen Kısıtlar
 
@@ -76,3 +76,4 @@ Temiz seed ile 40 konu ve 328/500 sınıflandırılmış eser doğrulandı. 172 
 - The Last of Us → kitap: Körlük, Veba ve İstasyon On Bir yalnız ortak salgın konusu üzerinden gelebilir; zombi isteğinde gelemez. Gerekçe bu ayrımı gösterir.
 
 Bu editoryal örnekler kullanıcı memnuniyeti ölçümü değildir; metin çözümleme tanımlı sözlük ve basit olumsuzluk kalıplarıyla sınırlıdır.
+
