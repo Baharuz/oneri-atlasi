@@ -6,7 +6,7 @@ Kitap, film, dizi ve oyun arasında ortak tema, tür ve atmosferlere göre **aç
 
 ## Canlı Erişim
 
-- **Canlı Uygulama:** https://oneri-atlasi.onrender.com *(Render dağıtımı tamamlanınca doğrulanacak)*
+- **Canlı Uygulama:** https://oneri-atlasi.onrender.com *(28 Aralık 2026 tarihinde canlı uygulama ve /health doğrulandı)*
 - **Health Check:** https://oneri-atlasi.onrender.com/health
 
 ## Kurulum ve Çalıştırma (Docker — Tek Komut)
