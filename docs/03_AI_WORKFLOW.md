@@ -51,4 +51,3 @@ Kullanıcı isteği: "konuları ekleyip ona göre sınıflandırma ekleyelim". C
 ### Konu önerilerini geliştirme
 
 Katalogdaki mevcut Türkçe konu özetleri incelenerek sınıflandırma genişletildi. Salgın/zombi ve zaman yolculuğu/zaman döngüsü ayrımları korundu. Kaynak özetlerindeki konu bilgileriyle editoryal atamalar yapıldı; bilinmeyen eser bilgileri webden alınmış veya doğrulanmış gibi sunulmadı. Tüm eserlerin kapsandığı iddia edilmedi. Kontrollü metin çözümlemenin sınırlamaları görünür yapıldı; yanlış veya bilinmeyen taleplerin sessizce genel öneriye dönüşmemesi test edildi.
-
