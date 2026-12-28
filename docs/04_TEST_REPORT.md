@@ -76,4 +76,3 @@ Temiz seed ile 40 konu ve 328/500 sınıflandırılmış eser doğrulandı. 172 
 - The Last of Us → kitap: Körlük, Veba ve İstasyon On Bir yalnız ortak salgın konusu üzerinden gelebilir; zombi isteğinde gelemez. Gerekçe bu ayrımı gösterir.
 
 Bu editoryal örnekler kullanıcı memnuniyeti ölçümü değildir; metin çözümleme tanımlı sözlük ve basit olumsuzluk kalıplarıyla sınırlıdır.
-
