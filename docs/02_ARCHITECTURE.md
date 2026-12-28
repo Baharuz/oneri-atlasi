@@ -155,4 +155,3 @@ Hata kodları: `401` (yetkisiz/hatalı giriş), `403` (CSRF veya Origin doğrula
 - `POST /api/topics/recommend` ayrıca `query` (en fazla 300 karakter), `excluded_topics` (en fazla 5), `match` (`all`/`any`), `limit` (1–24) kabul eder. Metin ve açık listeler birleştirilip doğrulanır. Aynı konu hem istenip hem dışlanamaz. Yalnız dışlama ile kaynaksız arama yapılmaz.
 
 Eşleşme koşullarını geçen eserlerde nadir konuların ağırlığı sınırlanır. Kaynak/istek kapsamı ve ağırlıklı konu Jaccard örtüşmesi sıralamayı belirler; kaynak tema benzerliği en fazla 0,75 puan katkı verir. Konu eşleşmesi olmayan adaylar bu katkıyla önerilemez. Sonuçlarda gerçek `matched_topics` ve bunlardan oluşturulan gerekçe bulunur; skor olasılık değildir.
-
