@@ -6,7 +6,7 @@ Projenin gereksinim incelemesinden kod geliştirmeye, test yazımına ve teslim 
 
 | YZ Aracı | Kullanım Alanı | Katkı Sağladığı Görevler |
 | :--- | :--- | :--- |
-| **Codex CLI** | Kod geliştirme, refactoring ve test otomasyonu | FastAPI uç noktaları, Alembic geçişleri (`0001`–`0008`), öneri motoru ağırlıklandırması, React bileşenleri (`ProfilePreferences.tsx`, `RecommendationMode.tsx`), Vitest/pytest testleri |
+| **Codex CLI** | Kod geliştirme, refactoring ve test otomasyonu | FastAPI uç noktaları, Alembic geçişleri (`0001`–`0009`), öneri motoru ağırlıklandırması, React bileşenleri (`ProfilePreferences.tsx`, `RecommendationMode.tsx`), Vitest/pytest testleri |
 | **Gemini** | Mimari ve gereksinim incelemesi | Ürün gereksinimleri taslağının eleştirel değerlendirmesi, PostgreSQL vs SQLite karar gerekçelerinin sorgulanması, API sözleşmesi ve kapsam sınırlarının netleştirilmesi |
 | **Antigravity** | Eksik analizi, DevOps ve teslim standardı uyumu | Ödev rubriğine göre depo denetimi, zorunlu dokümantasyon (`01_PRD`–`04_TEST_REPORT`), `AGENTS.md`, `Dockerfile`/`docker-compose.yml`, `ci.yml`, linter ve hata loglaması kurulumu |
 
@@ -51,3 +51,4 @@ Kullanıcı isteği: "konuları ekleyip ona göre sınıflandırma ekleyelim". C
 ### Konu önerilerini geliştirme
 
 Katalogdaki mevcut Türkçe konu özetleri incelenerek sınıflandırma genişletildi. Salgın/zombi ve zaman yolculuğu/zaman döngüsü ayrımları korundu. Kaynak özetlerindeki konu bilgileriyle editoryal atamalar yapıldı; bilinmeyen eser bilgileri webden alınmış veya doğrulanmış gibi sunulmadı. Tüm eserlerin kapsandığı iddia edilmedi. Kontrollü metin çözümlemenin sınırlamaları görünür yapıldı; yanlış veya bilinmeyen taleplerin sessizce genel öneriye dönüşmemesi test edildi.
+
