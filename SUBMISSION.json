@@ -3,12 +3,12 @@
   "live_url": "https://oneri-atlasi.onrender.com",
   "health_endpoint": "https://oneri-atlasi.onrender.com/health",
   "repo_url": "https://github.com/Baharuz/oneri-atlasi",
-  "ci_run_url": "https://github.com/Baharuz/oneri-atlasi/actions/runs/52274039184",
-  "demo_video_url": "https://youtu.be/REPLACE_WITH_UNLISTED_VIDEO_ID",
+  "ci_run_url": "https://github.com/Baharuz/oneri-atlasi/actions/runs/52275301835",
+  "demo_video_url": "https://youtu.be/e2f9sizTvNU",
   "demo_timestamps": {
-    "live_product_walkthrough": "00:15",
-    "core_logic_and_error_case": "01:40",
-    "ci_cd_and_ai_workflow": "03:10"
+    "live_product_walkthrough": "00:00",
+    "core_logic_and_error_case": "00:27",
+    "ci_cd_and_ai_workflow": "01:47"
   },
   "tech_stack": [
     "FastAPI",
